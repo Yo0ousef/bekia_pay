@@ -14,6 +14,7 @@ begin
     raise exception 'Not authenticated';
   end if;
 
+  -- Cancellation is blocked on or after the 25th of each month in Africa/Cairo.
   if extract(day from (now() at time zone 'Africa/Cairo')) >= 25 then
     raise exception 'Orders cannot be canceled on or after the 25th';
   end if;
