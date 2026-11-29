@@ -18,7 +18,16 @@ void main() {
   });
 
   test('returns the plans provided by the repository', () async {
-    const plans = <SubscriptionPlanEntity>[];
+    const plans = [
+      SubscriptionPlanEntity(
+        id: 'plan_1',
+        title: {'en': 'Starter'},
+        price: 120,
+        description: {'en': 'A starter subscription'},
+        features: {'en': ['Feature one']},
+        isPopular: true,
+      ),
+    ];
     when(() => repository.getPlans()).thenAnswer((_) async => plans);
 
     expect(await useCase(), same(plans));

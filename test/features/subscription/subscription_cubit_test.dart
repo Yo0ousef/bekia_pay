@@ -50,6 +50,22 @@ void main() {
   );
 
   blocTest<SubscriptionCubit, SubscriptionState>(
+    'cancels a subscription request once and reloads plans',
+    build: () {
+      when(() => cancelUseCase()).thenAnswer((_) async {});
+      return buildCubit();
+    },
+    act: (cubit) => cubit.cancelRequest(),
+    expect: () => [
+      const SubscriptionState.success(<SubscriptionPlanEntity>[], null),
+    ],
+    verify: (_) {
+      verify(() => cancelUseCase()).called(1);
+      verify(() => getPlansUseCase()).called(2);
+    },
+  );
+
+  blocTest<SubscriptionCubit, SubscriptionState>(
     'emits a failure state when loading plans fails due to network loss',
     build: () {
       when(() => getPlansUseCase())
