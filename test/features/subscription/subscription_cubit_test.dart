@@ -85,6 +85,38 @@ void main() {
   );
 
   blocTest<SubscriptionCubit, SubscriptionState>(
+    'rejects cancellation while a payment is in flight',
+    build: () {
+      pendingPayment = Completer<PaymentResult>();
+      when(() => paymentService.pay(any()))
+          .thenAnswer((_) => pendingPayment.future);
+      return buildCubit();
+    },
+    act: (cubit) async {
+      final paymentAttempt = cubit.subscribe('plan_1');
+      await Future<void>.delayed(Duration.zero);
+
+      await expectLater(
+        () => cubit.cancelRequest(),
+        throwsA(isA<StateError>()),
+      );
+
+      pendingPayment.complete(const PaymentResult(
+        subscriptionId: 'subscription_1',
+        status: 'pending',
+      ));
+      await paymentAttempt;
+    },
+    expect: () => [
+      const SubscriptionState.success(<SubscriptionPlanEntity>[], null),
+    ],
+    verify: (_) {
+      verify(() => paymentService.pay(any())).called(1);
+      verifyNever(() => cancelUseCase());
+    },
+  );
+
+  blocTest<SubscriptionCubit, SubscriptionState>(
     'rejects a second tap while the first payment is in flight',
     build: () {
       pendingPayment = Completer<PaymentResult>();
