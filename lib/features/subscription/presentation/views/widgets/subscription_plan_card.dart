@@ -7,7 +7,7 @@ import 'package:bekia_pay/features/subscription/domain/entities/subscription_pla
 import 'package:bekia_pay/features/subscription/presentation/cubits/subscription_cubit.dart';
 import 'package:bekia_pay/features/subscription/presentation/views/widgets/subscription_button.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SubscriptionPlanCard extends StatelessWidget {

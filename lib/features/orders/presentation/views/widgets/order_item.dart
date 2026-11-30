@@ -6,7 +6,7 @@ import 'package:bekia_pay/features/orders/domain/entities/order_entity.dart';
 import 'package:bekia_pay/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:bekia_pay/features/orders/presentation/views/widgets/order_cancel_button.dart';
 import 'package:bekia_pay/features/orders/presentation/views/widgets/order_item_details.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OrderItem extends StatelessWidget {

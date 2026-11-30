@@ -8,7 +8,7 @@ import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit
 import 'package:bekia_pay/features/options/presentation/ui/widgets/option_tile.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/show_language_dialoge.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 

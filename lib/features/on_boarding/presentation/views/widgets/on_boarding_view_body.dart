@@ -9,7 +9,7 @@ import 'package:bekia_pay/features/on_boarding/presentation/cubits/boarding_cubi
 import 'package:bekia_pay/features/on_boarding/presentation/views/widgets/on_boarding_page_view.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OnBoardingViewBody extends StatelessWidget {

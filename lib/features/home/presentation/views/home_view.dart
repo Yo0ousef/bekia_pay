@@ -7,7 +7,7 @@ import 'package:bekia_pay/features/home/presentation/views/widgets/custom_bottom
 import 'package:bekia_pay/features/home/presentation/views/widgets/home_view_body.dart';
 import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit/user_profile_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/ui/options_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomeView extends StatelessWidget {

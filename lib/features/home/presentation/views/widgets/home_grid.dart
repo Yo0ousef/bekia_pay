@@ -6,7 +6,7 @@ import 'package:bekia_pay/features/home/presentation/views/widgets/home_card.dar
 import 'package:bekia_pay/features/home/presentation/views/widgets/points_card.dart';
 import 'package:bekia_pay/features/home/presentation/views/widgets/subscription_card.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeGrid extends StatelessWidget {
   const HomeGrid({super.key});

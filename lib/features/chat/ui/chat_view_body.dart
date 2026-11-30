@@ -1,5 +1,5 @@
 import 'package:bekia_pay/core/utils/extensions/widget_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChatViewBody extends StatelessWidget {
   const ChatViewBody({super.key});

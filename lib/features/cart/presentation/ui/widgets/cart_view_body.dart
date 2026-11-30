@@ -4,7 +4,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/cart/presentation/ui/widgets/cart_check_out_button.dart';
 import 'package:bekia_pay/features/cart/presentation/ui/widgets/cart_items_list.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CartViewBody extends StatelessWidget {
   const CartViewBody({super.key});

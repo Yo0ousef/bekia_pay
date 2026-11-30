@@ -1,6 +1,6 @@
 import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/core/utils/constants/font_constants.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLightTheme {
   static ThemeData theme = ThemeData(

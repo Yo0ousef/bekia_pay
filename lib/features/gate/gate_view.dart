@@ -1,7 +1,7 @@
 import 'package:bekia_pay/app/router/app_routes.dart';
 import 'package:bekia_pay/core/services/shared_preferences/prefs.dart';
 import 'package:bekia_pay/core/utils/constants/app_constants.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class GateView extends StatelessWidget {

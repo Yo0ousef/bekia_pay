@@ -1,5 +1,5 @@
 import 'package:bekia_pay/core/shared/widgets/product_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget itemImage(BuildContext context, String imageUrl) {
   final theme = Theme.of(context);

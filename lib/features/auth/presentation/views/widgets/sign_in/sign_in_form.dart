@@ -11,7 +11,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/auth/presentation/cubits/sign_in_cubit.dart';
 import 'package:bekia_pay/features/auth/presentation/views/widgets/common/new_acc_or_login.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 

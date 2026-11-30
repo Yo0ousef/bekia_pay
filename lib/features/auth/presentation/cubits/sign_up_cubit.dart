@@ -2,7 +2,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/auth/domain/entities/auth_user_entity.dart';
 import 'package:bekia_pay/features/auth/domain/use_cases/sign_up_use_case.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:phone_text_field/phone_text_field.dart';

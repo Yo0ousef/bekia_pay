@@ -1,6 +1,6 @@
 import 'package:bekia_pay/app/router/app_routes.dart';
 import 'package:bekia_pay/app/theming/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CartBadge extends StatelessWidget {
   const CartBadge({super.key, required this.count});

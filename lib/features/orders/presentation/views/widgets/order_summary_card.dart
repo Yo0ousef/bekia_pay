@@ -3,7 +3,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/orders/domain/entities/order_entity.dart';
 import 'package:bekia_pay/features/orders/presentation/views/widgets/order_status_badge.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OrderSummaryCard extends StatelessWidget {
   final OrderEntity order;

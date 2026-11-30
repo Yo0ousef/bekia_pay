@@ -1,6 +1,6 @@
 import 'package:bekia_pay/features/shop/domain/entities/product_entity.dart';
 import 'package:bekia_pay/features/shop/presentation/views/widgets/product_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProductsList extends StatelessWidget {
   final List<ProductEntity> products;

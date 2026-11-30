@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 extension ContextExtensions on BuildContext {
   MediaQueryData get mq => MediaQuery.of(this);

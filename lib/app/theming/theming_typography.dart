@@ -2,7 +2,7 @@ import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/core/utils/constants/font_constants.dart';
 import 'package:bekia_pay/core/utils/constants/size_config.dart';
 import 'package:bekia_pay/core/utils/extensions/context_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ThemingTypography {
   ThemingTypography._();

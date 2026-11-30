@@ -6,7 +6,7 @@ import 'package:bekia_pay/features/orders/presentation/views/widgets/order_cance
 import 'package:bekia_pay/features/orders/presentation/views/widgets/order_details_card.dart';
 import 'package:bekia_pay/features/orders/presentation/views/widgets/order_summary_card.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OrderDetailsView extends StatelessWidget {
   final OrderEntity order;

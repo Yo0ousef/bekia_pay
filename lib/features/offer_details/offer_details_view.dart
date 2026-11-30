@@ -1,5 +1,5 @@
 import 'package:bekia_pay/features/home/domain/entities/offer_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OfferDetailsView extends StatelessWidget {
   final OfferEntity offer;

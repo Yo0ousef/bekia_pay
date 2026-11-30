@@ -1,5 +1,5 @@
 import 'package:bekia_pay/app/theming/theming_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomButton extends StatelessWidget {
   const CustomButton({
