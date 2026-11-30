@@ -1,4 +1,5 @@
 import 'package:bekia_pay/app/bekia_pay.dart';
+import 'package:bekia_pay/core/config/app_config.dart';
 import 'package:bekia_pay/core/services/shared_preferences/prefs.dart';
 import 'package:bekia_pay/core/shared/logic/cubits/theme_cubit.dart';
 import 'package:bekia_pay/core/utils/translations/codegen_loader.g.dart';
@@ -16,9 +17,10 @@ void main() async {
   await initializeDateFormatting();
   await Prefs.init();
   DependencyInjection.setUp();
+  AppConfig.assertConfigured();
   await Supabase.initialize(
-    url: 'https://ezoowkhdpyletwszvefg.supabase.co',
-    publishableKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV6b293a2hkcHlsZXR3c3p2ZWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIzNTIwMjYsImV4cCI6MjA3NzkyODAyNn0.hsC5ItmL9t8n-JfNJDjxekD0uvu4Kzk82ZUU5FreOlw",
+    url: AppConfig.supabaseUrl,
+    publishableKey: AppConfig.supabaseAnonKey,
   );
   runApp(
     EasyLocalization(

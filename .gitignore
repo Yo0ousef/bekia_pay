@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/dart_defines/dev.json
 
 # Symbolication related
 app.*.symbols
