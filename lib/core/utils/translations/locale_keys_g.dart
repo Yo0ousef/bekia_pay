@@ -50,6 +50,7 @@ abstract class  LocaleKeys {
   static const must_contain_lowercase = 'must_contain_lowercase';
   static const must_contain_number = 'must_contain_number';
   static const phone_number = 'phone_number';
+  static const phone_number_invalid = 'phone_number_invalid';
   static const name = 'name';
   static const governorate = 'governorate';
   static const city = 'city';

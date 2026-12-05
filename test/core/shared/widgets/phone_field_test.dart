@@ -1,4 +1,6 @@
 import 'package:bekia_pay/core/shared/widgets/phone_field.dart';
+import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,13 +25,13 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.byType(TextFormField), '1026679024');
-    expect(phone, '+201026679024');
+    await tester.enterText(find.byType(TextFormField), '01012345678');
+    expect(phone, '+201012345678');
     expect(formKey.currentState!.validate(), isTrue);
 
-    await tester.enterText(find.byType(TextFormField), '123456');
+    await tester.enterText(find.byType(TextFormField), '123');
     expect(formKey.currentState!.validate(), isFalse);
     await tester.pump();
-    expect(find.text('Enter 7 to 12 digits'), findsOneWidget);
+    expect(find.text(LocaleKeys.phone_number_invalid.tr()), findsOneWidget);
   });
 }

@@ -46,6 +46,7 @@
   "must_contain_lowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل",
   "must_contain_number": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل",
   "phone_number": "رقم الهاتف",
+  "phone_number_invalid": "أدخل من 7 إلى 12 رقمًا",
   "name": "الاسم كامل",
   "governorate": "المحافظة",
   "city": "المدينة",

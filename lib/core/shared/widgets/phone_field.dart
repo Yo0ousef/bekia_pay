@@ -1,3 +1,5 @@
+import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _PhoneCountry {
@@ -61,7 +63,10 @@ class _PhoneFieldState extends State<PhoneField> {
   }
 
   void _notifyChanged(String digits) {
-    widget.onChanged?.call('${_country.dialCode}$digits');
+    final nationalNumber = digits.startsWith('0')
+        ? digits.substring(1)
+        : digits;
+    widget.onChanged?.call('${_country.dialCode}$nationalNumber');
   }
 
   @override
@@ -98,7 +103,7 @@ class _PhoneFieldState extends State<PhoneField> {
             validator: (value) {
               final digits = value ?? '';
               if (!RegExp(r'^\d{7,12}$').hasMatch(digits)) {
-                return 'Enter 7 to 12 digits';
+                return LocaleKeys.phone_number_invalid.tr();
               }
               return null;
             },

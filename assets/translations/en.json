@@ -46,6 +46,7 @@
   "must_contain_lowercase": "Password must contain at least one lowercase letter",
   "must_contain_number": "Password must contain at least one number",
   "phone_number": "Phone Number",
+  "phone_number_invalid": "Enter 7 to 12 digits",
   "name": "Full name",
   "governorate": "Governorate",
   "city": "City",
