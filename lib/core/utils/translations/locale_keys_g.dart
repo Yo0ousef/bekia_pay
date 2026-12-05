@@ -37,6 +37,7 @@ abstract class  LocaleKeys {
   static const invaild_email_format = 'invaild_email_format';
   static const too_many_login_attempts = 'too_many_login_attempts';
   static const no_internet_connection = 'no_internet_connection';
+  static const request_timed_out = 'request_timed_out';
   static const email_already_used = 'email_already_used';
   static const password_too_weak = 'password_too_weak';
   static const passwords_do_not_match = 'passwords_do_not_match';

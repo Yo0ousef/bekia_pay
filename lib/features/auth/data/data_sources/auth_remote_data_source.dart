@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
@@ -28,7 +29,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final response = await supabaseClient.auth.signInWithPassword(
         email: email,
         password: password,
-      );
+      ).timeout(const Duration(seconds: 15));
       if (response.session == null || response.session!.accessToken.isEmpty) {
         throw AuthFailure(LocaleKeys.session_creation_failed.tr());
       }
@@ -38,6 +39,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw AuthFailure(_authErrorMessage(error));
     } on SocketException {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
+    } on TimeoutException {
+      throw AuthFailure(LocaleKeys.request_timed_out.tr());
     } catch (error) {
       throw AuthFailure(error.toString());
     }
@@ -52,7 +55,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final response = await supabaseClient.auth.signUp(
         email: user.email,
         password: password,
-      );
+      ).timeout(const Duration(seconds: 15));
       final authUser = response.user;
       if (response.session == null || authUser == null) {
         throw AuthFailure(LocaleKeys.session_creation_failed.tr());
@@ -66,6 +69,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw AuthFailure(_authErrorMessage(error, isSignUp: true));
     } on SocketException {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
+    } on TimeoutException {
+      throw AuthFailure(LocaleKeys.request_timed_out.tr());
     } catch (error) {
       throw AuthFailure(error.toString());
     }
@@ -74,11 +79,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> sendPasswordResetEmail({required String email}) async {
     try {
-      await supabaseClient.auth.resetPasswordForEmail(email);
+      await supabaseClient.auth
+          .resetPasswordForEmail(email)
+          .timeout(const Duration(seconds: 15));
     } on AuthException catch (error) {
       throw AuthFailure(_authErrorMessage(error));
     } on SocketException {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
+    } on TimeoutException {
+      throw AuthFailure(LocaleKeys.request_timed_out.tr());
     } catch (error) {
       throw AuthFailure(error.toString());
     }

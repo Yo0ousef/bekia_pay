@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/auth/domain/errors/auth_failure.dart';
 import 'package:bekia_pay/features/auth/domain/use_cases/sign_in_use_case.dart';
 import 'package:bekia_pay/features/auth/presentation/cubits/sign_in_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -44,7 +47,7 @@ void main() {
         cubit.signInWithCredentials(email: email, password: password),
     expect: () => [
       const SignInState.loading(),
-      const SignInState.failure(message: 'Exception: Invalid credentials'),
+      SignInState.failure(message: LocaleKeys.something_went_wrong.tr()),
     ],
   );
   blocTest<SignInCubit, SignInState>(
@@ -58,9 +61,7 @@ void main() {
         cubit.signInWithCredentials(email: email, password: password),
     expect: () => [
       const SignInState.loading(),
-      const SignInState.failure(
-        message: 'SocketException: No internet connection',
-      ),
+      SignInState.failure(message: LocaleKeys.something_went_wrong.tr()),
     ],
     verify: (_) {
       verify(() => signInUseCase(email: email, password: password)).called(1);
@@ -77,7 +78,7 @@ void main() {
         cubit.signInWithCredentials(email: email, password: password),
     expect: () => [
       const SignInState.loading(),
-      const SignInState.failure(message: 'TimeoutException: Request timed out'),
+      SignInState.failure(message: LocaleKeys.request_timed_out.tr()),
     ],
     verify: (_) {
       verify(() => signInUseCase(email: email, password: password)).called(1);
@@ -94,9 +95,7 @@ void main() {
         cubit.signInWithCredentials(email: email, password: password),
     expect: () => [
       const SignInState.loading(),
-      const SignInState.failure(
-        message: 'FormatException: Invalid user payload',
-      ),
+      SignInState.failure(message: LocaleKeys.something_went_wrong.tr()),
     ],
     verify: (_) {
       verify(() => signInUseCase(email: email, password: password)).called(1);
@@ -121,14 +120,49 @@ void main() {
     },
     expect: () => [
       const SignInState.loading(),
-      const SignInState.failure(
-        message: 'SocketException: No internet connection',
-      ),
+      SignInState.failure(message: LocaleKeys.something_went_wrong.tr()),
       const SignInState.loading(),
       const SignInState.success(),
     ],
     verify: (_) {
       verify(() => signInUseCase(email: email, password: password)).called(2);
+    },
+  );
+
+  blocTest<SignInCubit, SignInState>(
+    'shows the message from an AuthFailure',
+    build: () {
+      when(() => signInUseCase(email: email, password: password))
+          .thenThrow(const AuthFailure('Invalid credentials'));
+      return SignInCubit(signInUseCase);
+    },
+    act: (cubit) => cubit.signInWithCredentials(email: email, password: password),
+    expect: () => [
+      const SignInState.loading(),
+      const SignInState.failure(message: 'Invalid credentials'),
+    ],
+  );
+
+  blocTest<SignInCubit, SignInState>(
+    'shows a generic message for a TypeError',
+    build: () {
+      when(() => signInUseCase(email: email, password: password))
+          .thenThrow(TypeError());
+      return SignInCubit(signInUseCase);
+    },
+    act: (cubit) => cubit.signInWithCredentials(email: email, password: password),
+    expect: () => [
+      const SignInState.loading(),
+      SignInState.failure(message: LocaleKeys.something_went_wrong.tr()),
+    ],
+    verify: (cubit) {
+      cubit.state.maybeWhen(
+        failure: (message) {
+          expect(message, isNot(contains('Instance of')));
+          expect(message, isNot(contains("type '")));
+        },
+        orElse: () => fail('Expected a failure state'),
+      );
     },
   );
 }

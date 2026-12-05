@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/auth/domain/entities/auth_user_entity.dart';
+import 'package:bekia_pay/features/auth/domain/errors/auth_failure.dart';
 import 'package:bekia_pay/features/auth/domain/use_cases/sign_up_use_case.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,8 +80,16 @@ class SignUpCubit extends Cubit<SignUpState> {
       apartmentNumberController.clear();
       formKey.currentState?.reset();
       emit(const SignUpState.success());
-    } catch (error) {
-      if (!isClosed) emit(SignUpState.failure(message: error.toString()));
+    } on AuthFailure catch (failure) {
+      if (!isClosed) emit(SignUpState.failure(message: failure.message));
+    } on TimeoutException {
+      if (!isClosed) {
+        emit(SignUpState.failure(message: LocaleKeys.request_timed_out.tr()));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(SignUpState.failure(message: LocaleKeys.something_went_wrong.tr()));
+      }
     }
   }
 

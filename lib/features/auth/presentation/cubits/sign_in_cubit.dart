@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/auth/domain/errors/auth_failure.dart';
 import 'package:bekia_pay/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -33,8 +38,16 @@ class SignInCubit extends Cubit<SignInState> {
       emit(const SignInState.success());
       emailController.clear();
       passwordController.clear();
-    } catch (error) {
-      if (!isClosed) emit(SignInState.failure(message: error.toString()));
+    } on AuthFailure catch (failure) {
+      if (!isClosed) emit(SignInState.failure(message: failure.message));
+    } on TimeoutException {
+      if (!isClosed) {
+        emit(SignInState.failure(message: LocaleKeys.request_timed_out.tr()));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(SignInState.failure(message: LocaleKeys.something_went_wrong.tr()));
+      }
     }
   }
 

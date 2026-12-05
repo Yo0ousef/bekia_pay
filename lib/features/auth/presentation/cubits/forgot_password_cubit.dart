@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/auth/domain/errors/auth_failure.dart';
 import 'package:bekia_pay/features/auth/domain/use_cases/send_password_reset_email_use_case.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -27,9 +32,17 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     try {
       await _sendResetEmail(email: emailController.text.trim());
       if (!isClosed) emit(const ForgotPasswordState(ForgotPasswordStatus.success));
-    } catch (error) {
+    } on AuthFailure catch (failure) {
       if (!isClosed) {
-        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: error.toString()));
+        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: failure.message));
+      }
+    } on TimeoutException {
+      if (!isClosed) {
+        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: LocaleKeys.request_timed_out.tr()));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: LocaleKeys.something_went_wrong.tr()));
       }
     }
   }

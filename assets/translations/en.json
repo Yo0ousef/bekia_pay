@@ -33,6 +33,7 @@
   "invaild_email_format": "Invalid email format.",
   "too_many_login_attempts": "Too many login attempts. Please try again later.",
   "no_internet_connection": "No internet connection. Please check your network.",
+  "request_timed_out": "The request timed out. Check your connection and try again.",
   "email_already_used": "An account with this email already exists.",
   "password_too_weak": "Password is too weak. Please use a stronger password.",
   "passwords_do_not_match": "Passwords do not match",
