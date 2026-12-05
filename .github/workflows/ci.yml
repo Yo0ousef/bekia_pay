@@ -13,8 +13,5 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-        # --no-fatal-infos: phone_text_field 2.0.0 (unmaintained, pre-material_ui)
-        # forces the old material import in sign_up_form.dart and edit_profile_view.dart.
-        # Remove when the field is replaced by the new material_ui.
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze
       - run: flutter test

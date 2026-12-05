@@ -41,8 +41,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
     } on TimeoutException {
       throw AuthFailure(LocaleKeys.request_timed_out.tr());
-    } catch (error) {
-      throw AuthFailure(error.toString());
+    } catch (_) {
+      throw AuthFailure(LocaleKeys.something_went_wrong.tr());
     }
   }
 
@@ -71,8 +71,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
     } on TimeoutException {
       throw AuthFailure(LocaleKeys.request_timed_out.tr());
-    } catch (error) {
-      throw AuthFailure(error.toString());
+    } catch (_) {
+      throw AuthFailure(LocaleKeys.something_went_wrong.tr());
     }
   }
 
@@ -88,8 +88,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
     } on TimeoutException {
       throw AuthFailure(LocaleKeys.request_timed_out.tr());
-    } catch (error) {
-      throw AuthFailure(error.toString());
+    } catch (_) {
+      throw AuthFailure(LocaleKeys.something_went_wrong.tr());
     }
   }
 

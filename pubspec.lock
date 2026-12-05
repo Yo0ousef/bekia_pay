@@ -837,14 +837,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.1.0"
-  phone_text_field:
-    dependency: "direct main"
-    description:
-      name: phone_text_field
-      sha256: "95d3e326dc75c0609b982d264f3d6f9fd72ef81488023748b6ce63ad99492a3a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.0.0"
   platform:
     dependency: transitive
     description:

@@ -1,16 +1,14 @@
 import 'package:bekia_pay/core/shared/logic/validators.dart';
 import 'package:bekia_pay/core/shared/widgets/custom_button.dart';
 import 'package:bekia_pay/core/shared/widgets/custom_text_form_field.dart';
+import 'package:bekia_pay/core/shared/widgets/phone_field.dart';
 import 'package:bekia_pay/core/utils/extensions/num_extensions.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/options/presentation/controllers/edit_profile_form_controller.dart';
 import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit/user_profile_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
-//TODO : drop the old material import when phone_text_field is replaced by our own field
-import 'package:flutter/material.dart' as flutter;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phone_text_field/phone_text_field.dart';
 
 class EditProfileView extends StatelessWidget {
   const EditProfileView({super.key});
@@ -59,15 +57,10 @@ class EditProfileView extends StatelessWidget {
                   validator: Validators.emptyValidate,
                 ),
                 12.vGap,
-                PhoneTextField(
-                  initialCountryCode: 'SA',
-                  initialValue: form.phone,
-                  onChanged: (phoneNumber) {
-                    form.phone = phoneNumber.completeNumber;
-                  },
-                  decoration: flutter.InputDecoration(
-                    labelText: LocaleKeys.phone_number.tr(),
-                  ),
+                PhoneField(
+                  initialPhone: form.phone,
+                  onChanged: (phoneNumber) => form.phone = phoneNumber,
+                  labelText: LocaleKeys.phone_number.tr(),
                 ),
                 12.vGap,
                 CustomTextFormField(

@@ -34,15 +34,30 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
       if (!isClosed) emit(const ForgotPasswordState(ForgotPasswordStatus.success));
     } on AuthFailure catch (failure) {
       if (!isClosed) {
-        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: failure.message));
+        emit(
+          ForgotPasswordState(
+            ForgotPasswordStatus.failure,
+            message: failure.message,
+          ),
+        );
       }
     } on TimeoutException {
       if (!isClosed) {
-        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: LocaleKeys.request_timed_out.tr()));
+        emit(
+          ForgotPasswordState(
+            ForgotPasswordStatus.failure,
+            message: LocaleKeys.request_timed_out.tr(),
+          ),
+        );
       }
     } catch (_) {
       if (!isClosed) {
-        emit(ForgotPasswordState(ForgotPasswordStatus.failure, message: LocaleKeys.something_went_wrong.tr()));
+        emit(
+          ForgotPasswordState(
+            ForgotPasswordStatus.failure,
+            message: LocaleKeys.something_went_wrong.tr(),
+          ),
+        );
       }
     }
   }
