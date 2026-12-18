@@ -18,7 +18,6 @@ void main() {
 
   const user = AuthUserEntity(
     fullName: 'Test User',
-    role: 'user',
     city: 'Cairo',
     phone: '+201000000000',
     email: 'user@example.com',
@@ -27,7 +26,6 @@ void main() {
     governorate: 'Cairo',
     houseNumber: '10',
     apartmentNumber: '4',
-    pointsBalance: 0,
   );
   const password = 'Password123!';
   late MockSignUpUseCase signUpUseCase;

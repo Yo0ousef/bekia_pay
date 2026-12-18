@@ -10,7 +10,10 @@ import 'package:bekia_pay/features/auth/presentation/cubits/forgot_password_cubi
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ForgotPasswordView extends StatelessWidget {
   const ForgotPasswordView({super.key});
@@ -33,9 +36,9 @@ class ForgotPasswordView extends StatelessWidget {
           child: BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
             listener: (context, state) {
               if (state.status == ForgotPasswordStatus.failure) {
-                Fluttertoast.showToast(
-                  msg: state.message ?? LocaleKeys.something_went_wrong.tr(),
-                  backgroundColor: AppColors.redColor,
+                showToastSnackBar(
+                  context,
+                  message: state.message ?? LocaleKeys.something_went_wrong.tr(),
                 );
               }
             },

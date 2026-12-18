@@ -1,18 +1,17 @@
 import 'package:bekia_pay/app/router/app_routes.dart';
-import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/core/shared/widgets/custom_button.dart';
 import 'package:bekia_pay/core/utils/constants/app_constants.dart';
 import 'package:bekia_pay/core/utils/constants/image_constants.dart';
 import 'package:bekia_pay/core/utils/extensions/num_extensions.dart';
+import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/auth/presentation/cubits/sign_up_cubit.dart';
 import 'package:bekia_pay/features/auth/presentation/views/widgets/common/auth_header.dart';
 import 'package:bekia_pay/features/auth/presentation/views/widgets/common/new_acc_or_login.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/sign_up_cubit.dart';
 import 'package:bekia_pay/features/auth/presentation/views/widgets/sign_up/sign_up_form.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SignUpView extends StatelessWidget {
   const SignUpView({super.key});
@@ -49,12 +48,7 @@ class SignUpView extends StatelessWidget {
                             AppRoutes.signIn.route,
                           ),
                           failure: (message) {
-                            Fluttertoast.showToast(
-                              msg: message,
-                              backgroundColor: AppColors.redColor,
-                              textColor: AppColors.whiteColor,
-                              fontSize: 16,
-                            );
+                            showToastSnackBar(context, message: message);
                           },
                         );
                       },

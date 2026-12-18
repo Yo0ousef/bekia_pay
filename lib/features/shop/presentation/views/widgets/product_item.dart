@@ -15,7 +15,10 @@ import 'package:bekia_pay/features/shop/presentation/cubits/products_cubit.dart'
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductItem extends StatelessWidget {
   final ProductEntity product;
@@ -110,11 +113,9 @@ class ProductItem extends StatelessWidget {
                                   .read<FavouriteCubit>()
                                   .toggleFavorite(product.id);
                               if (!context.mounted) return;
-                              Fluttertoast.showToast(
-                                backgroundColor: succeeded
-                                    ? theme.primaryColor
-                                    : AppColors.redColor,
-                                msg: succeeded
+                              showToastSnackBar(
+                                context,
+                                message: succeeded
                                     ? isFav
                                           ? LocaleKeys.removed_from_fav.tr()
                                           : LocaleKeys.added_to_fav.tr()
@@ -169,9 +170,9 @@ class ProductItem extends StatelessWidget {
                                 -counterState,
                               );
                               context.read<CounterCubit>().reset();
-                              Fluttertoast.showToast(
-                                backgroundColor: theme.primaryColor,
-                                msg: LocaleKeys.added_to_cart.tr(),
+                              showToastSnackBar(
+                                context,
+                                message: LocaleKeys.added_to_cart.tr(),
                               );
                             },
                       child: Text(

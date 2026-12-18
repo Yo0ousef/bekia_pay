@@ -2,7 +2,6 @@ import 'package:bekia_pay/features/auth/domain/entities/auth_user_entity.dart';
 
 class AuthUserModel {
   final String fullName;
-  final String role;
   final String city;
   final String phone;
   final String email;
@@ -11,11 +10,9 @@ class AuthUserModel {
   final String governorate;
   final String houseNumber;
   final String apartmentNumber;
-  final int pointsBalance;
 
   const AuthUserModel({
     required this.fullName,
-    required this.role,
     required this.city,
     required this.phone,
     required this.email,
@@ -24,12 +21,10 @@ class AuthUserModel {
     required this.governorate,
     required this.houseNumber,
     required this.apartmentNumber,
-    required this.pointsBalance,
   });
 
   factory AuthUserModel.fromEntity(AuthUserEntity user) => AuthUserModel(
     fullName: user.fullName,
-    role: user.role,
     city: user.city,
     phone: user.phone,
     email: user.email,
@@ -38,7 +33,6 @@ class AuthUserModel {
     governorate: user.governorate,
     houseNumber: user.houseNumber,
     apartmentNumber: user.apartmentNumber,
-    pointsBalance: user.pointsBalance,
   );
 
   Map<String, dynamic> toJson({required String id}) => {
@@ -47,8 +41,6 @@ class AuthUserModel {
     'phone': phone,
     'governorate': governorate,
     'email': email,
-    'points_balance': pointsBalance,
-    'role': role,
     'city': city,
     'street': street,
     'house_number': houseNumber,

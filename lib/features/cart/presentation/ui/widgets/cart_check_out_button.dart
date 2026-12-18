@@ -5,6 +5,7 @@ import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cu
 import 'package:bekia_pay/core/utils/constants/app_constants.dart';
 import 'package:bekia_pay/core/utils/extensions/num_extensions.dart';
 import 'package:bekia_pay/core/utils/extensions/widget_extensions.dart';
+import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/check_out_cubit/check_out_cubit.dart';
@@ -12,7 +13,6 @@ import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_state
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 class CartCheckOutButton extends StatelessWidget {
   const CartCheckOutButton({super.key});
@@ -33,9 +33,9 @@ class CartCheckOutButton extends StatelessWidget {
                   unawaited(context.read<CartCubit>().clearCart());
                   context.read<PointsCubit>().getPoints();
                   context.read<CheckOutCubit>().reset();
-                  Fluttertoast.showToast(
-                    msg: LocaleKeys.order_placed.tr(),
-                    backgroundColor: theme.primaryColor,
+                  showToastSnackBar(
+                    context,
+                    message: LocaleKeys.order_placed.tr(),
                   );
                   if (Navigator.canPop(context)) {
                     Navigator.pop(context);
@@ -43,9 +43,9 @@ class CartCheckOutButton extends StatelessWidget {
                 },
                 failure: (message) {
                   context.read<CheckOutCubit>().reset();
-                  Fluttertoast.showToast(
-                    msg: message,
-                    backgroundColor: AppColors.redColor,
+                  showToastSnackBar(
+                    context,
+                    message: message,
                   );
                 },
               );
@@ -124,8 +124,9 @@ class CartCheckOutButton extends StatelessWidget {
                                   ? null
                                   : () {
                                       if (isInsufficient) {
-                                        Fluttertoast.showToast(
-                                          msg: LocaleKeys.insufficient_points
+                                        showToastSnackBar(
+                                          context,
+                                          message: LocaleKeys.insufficient_points
                                               .tr(),
                                         );
                                       } else {
