@@ -17,42 +17,32 @@ class CashOnDeliveryPaymentService implements PaymentService {
       throw UnsupportedError('Unsupported payment method: ${request.method}');
     }
 
-    final currentUser = supabaseClient.auth.currentUser;
-    if (currentUser == null) {
+    if (supabaseClient.auth.currentUser == null) {
       throw StateError('A signed-in user is required to subscribe.');
     }
 
-    final now = DateTime.now().toUtc();
-    final nextMonth = now.month == 12 ? 1 : now.month + 1;
-    final nextMonthYear = now.month == 12 ? now.year + 1 : now.year;
-    final lastDayOfNextMonth = DateTime.utc(
-      nextMonthYear,
-      nextMonth + 1,
-      0,
-    ).day;
-    final expiresAt = DateTime.utc(
-      nextMonthYear,
-      nextMonth,
-      now.day > lastDayOfNextMonth ? lastDayOfNextMonth : now.day,
-      now.hour,
-      now.minute,
-      now.second,
-      now.millisecond,
-      now.microsecond,
-    );
-    final inserted = await databaseClient.insertData(
-      table: 'user_subscriptions',
-      data: {
-        'user_id': currentUser.id,
-        'plan_id': request.planId,
-        'started_at': now.toIso8601String(),
-        'expires_at': expiresAt.toIso8601String(),
-        'status': 'pending',
-        'payment_reference': 'cash_on_delivery',
-      },
+    // The row is written by the definer function, not the client: it sets
+    // user_id from auth.uid(), keeps the status at pending, and the trigger
+    // fills started_at and expires_at when the subscription goes active.
+    final inserted = await supabaseClient.rpc(
+      'create_subscription',
+      params: {'p_plan_id': request.planId},
     );
 
-    final id = inserted['id']?.toString();
+    String? id;
+    if (inserted is Map) {
+      id = inserted['id']?.toString();
+    } else if (inserted is List && inserted.isNotEmpty) {
+      final first = inserted.first;
+      if (first is Map) {
+        id = first['id']?.toString();
+      } else {
+        id = first?.toString();
+      }
+    } else {
+      id = inserted?.toString();
+    }
+
     if (id == null || id.isEmpty) {
       throw const FormatException('Subscription insert did not return an id.');
     }
