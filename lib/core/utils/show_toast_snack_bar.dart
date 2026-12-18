@@ -9,7 +9,7 @@ void showToastSnackBar(BuildContext context, {required String message}) {
         content: Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: const TextStyle(color: AppColors.whiteColor, fontSize: 14),
         ),
         duration: const Duration(milliseconds: 700),
         behavior: SnackBarBehavior.floating,
