@@ -16,9 +16,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductItem extends StatelessWidget {
   final ProductEntity product;
@@ -27,7 +24,6 @@ class ProductItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ThemeData theme = Theme.of(context);
     return BlocProvider(
       create: (context) => CounterCubit(),
       child: Container(
@@ -163,7 +159,9 @@ class ProductItem extends StatelessWidget {
                                 imageUrl: product.imageUrl,
                                 pricePoints: product.finalPricePoints,
                               );
-                              unawaited(context.read<CartCubit>().addItem(cartItem));
+                              unawaited(
+                                context.read<CartCubit>().addItem(cartItem),
+                              );
                               // ✅ Update local UI immediately
                               context.read<ProductsCubit>().updateLocalQuantity(
                                 product.id,

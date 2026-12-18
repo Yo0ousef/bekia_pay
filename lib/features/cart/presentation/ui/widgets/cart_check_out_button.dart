@@ -8,18 +8,17 @@ import 'package:bekia_pay/core/utils/extensions/widget_extensions.dart';
 import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
-import 'package:bekia_pay/features/cart/presentation/logic/check_out_cubit/check_out_cubit.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_state.dart';
+import 'package:bekia_pay/features/cart/presentation/logic/check_out_cubit/check_out_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CartCheckOutButton extends StatelessWidget {
   const CartCheckOutButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    ThemeData theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
       child: BlocBuilder<CartCubit, CartState>(
@@ -43,10 +42,7 @@ class CartCheckOutButton extends StatelessWidget {
                 },
                 failure: (message) {
                   context.read<CheckOutCubit>().reset();
-                  showToastSnackBar(
-                    context,
-                    message: message,
-                  );
+                  showToastSnackBar(context, message: message);
                 },
               );
             },
@@ -126,7 +122,8 @@ class CartCheckOutButton extends StatelessWidget {
                                       if (isInsufficient) {
                                         showToastSnackBar(
                                           context,
-                                          message: LocaleKeys.insufficient_points
+                                          message: LocaleKeys
+                                              .insufficient_points
                                               .tr(),
                                         );
                                       } else {
