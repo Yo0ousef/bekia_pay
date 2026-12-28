@@ -6,7 +6,6 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_state.dart';
-import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit/user_profile_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/customer_address_gate.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/option_tile.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/show_language_dialoge.dart';

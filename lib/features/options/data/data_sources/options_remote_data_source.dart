@@ -27,10 +27,9 @@ class OptionsRemoteDataSourceImpl implements OptionsRemoteDataSource {
   final SupabaseClient _supabaseClient;
 
   OptionsRemoteDataSourceImpl({
-    required DatabaseClient databaseClient,
-    required SupabaseClient supabaseClient,
-  }) : _databaseClient = databaseClient,
-       _supabaseClient = supabaseClient;
+    required this._databaseClient,
+    required this._supabaseClient,
+  });
 
   String get _userId {
     final userId = _supabaseClient.auth.currentUser?.id;

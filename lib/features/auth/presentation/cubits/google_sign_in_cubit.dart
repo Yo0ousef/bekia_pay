@@ -30,11 +30,9 @@ class GoogleSignInState {
 /// Success is the auth stream saying a session exists.
 class GoogleSignInCubit extends Cubit<GoogleSignInState> {
   GoogleSignInCubit({
-    required SignInWithGoogleUseCase signInWithGoogle,
-    required Stream<void> signedInEvents,
-  }) : _signInWithGoogle = signInWithGoogle,
-       _signedInEvents = signedInEvents,
-       super(const GoogleSignInState.idle());
+    required this._signInWithGoogle,
+    required this._signedInEvents,
+  }) : super(const GoogleSignInState.idle());
 
   final SignInWithGoogleUseCase _signInWithGoogle;
   final Stream<void> _signedInEvents;

@@ -32,7 +32,7 @@ class _SubscriptionButtonState extends State<SubscriptionButton> {
     if (_isLoading) return;
     final cubit = context.read<SubscriptionCubit>();
     setState(() => _isLoading = true);
-    String? message;
+    late String message;
     try {
       if (widget.isCancelRequest) {
         await cubit.cancelRequest();
@@ -56,8 +56,6 @@ class _SubscriptionButtonState extends State<SubscriptionButton> {
     }
 
     if (!mounted) return;
-    final text = message;
-    if (text == null) return;
     showToastSnackBar(context, message: message, isError: true);
   }
 
