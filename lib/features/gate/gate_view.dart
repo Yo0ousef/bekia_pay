@@ -20,7 +20,7 @@ class GateView extends StatelessWidget {
       } else if (isLoggedIn) {
         targetRoute = AppRoutes.home;
       } else {
-        targetRoute = AppRoutes.signIn;
+        targetRoute = AppRoutes.auth;
       }
 
       Navigator.pushNamedAndRemoveUntil(

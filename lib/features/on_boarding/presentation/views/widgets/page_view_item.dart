@@ -42,7 +42,7 @@ class PageViewItem extends StatelessWidget {
                 onTap: () {
                   Navigator.pushReplacementNamed(
                     context,
-                    AppRoutes.signIn.route,
+                    AppRoutes.auth.route,
                   );
                   Prefs.setBool(AppConstants.seenBoarding, true);
                 },

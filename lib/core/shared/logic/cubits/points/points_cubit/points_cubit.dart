@@ -8,14 +8,29 @@ part 'points_state.dart';
 
 class PointsCubit extends Cubit<PointsState> {
   final PointsRepo _repo;
+  int _requestId = 0;
 
   PointsCubit(this._repo) : super(const PointsState.loading()) {
     getPoints();
   }
 
-  void getPoints() async {
+  void reset() {
+    _requestId++;
+    emit(const PointsState.loading());
+  }
+
+  void clearPoints() {
+    _requestId++;
+    emit(const PointsState.loading());
+  }
+
+  Future<void> getPoints() async {
+    final requestId = ++_requestId;
+    if (state is! _Loading) {
+      emit(const PointsState.loading());
+    }
     final result = await _repo.getPoints();
-    if (isClosed) return;
+    if (isClosed || requestId != _requestId) return;
     result.when(
       success: (points) {
         emit(PointsState.success(points));

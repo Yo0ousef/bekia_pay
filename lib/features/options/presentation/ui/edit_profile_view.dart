@@ -1,7 +1,6 @@
 import 'package:bekia_pay/core/shared/logic/validators.dart';
 import 'package:bekia_pay/core/shared/widgets/custom_button.dart';
 import 'package:bekia_pay/core/shared/widgets/custom_text_form_field.dart';
-import 'package:bekia_pay/core/shared/widgets/phone_field.dart';
 import 'package:bekia_pay/core/utils/extensions/num_extensions.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/options/presentation/controllers/edit_profile_form_controller.dart';
@@ -31,8 +30,9 @@ class EditProfileView extends StatelessWidget {
             Navigator.of(context).pop(true);
           },
           failure: (message) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(message)));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(message)));
           },
           orElse: () {},
         );
@@ -55,50 +55,6 @@ class EditProfileView extends StatelessWidget {
                   controller: form.nameController,
                   keyboardType: TextInputType.name,
                   validator: Validators.emptyValidate,
-                ),
-                12.vGap,
-                PhoneField(
-                  initialPhone: form.phone,
-                  onChanged: (phoneNumber) => form.phone = phoneNumber,
-                  labelText: LocaleKeys.phone_number.tr(),
-                ),
-                12.vGap,
-                CustomTextFormField(
-                  labelText: LocaleKeys.governorate.tr(),
-                  controller: form.governorateController,
-                  keyboardType: TextInputType.text,
-                ),
-                12.vGap,
-                CustomTextFormField(
-                  labelText: LocaleKeys.city.tr(),
-                  controller: form.cityController,
-                  keyboardType: TextInputType.text,
-                ),
-                12.vGap,
-                CustomTextFormField(
-                  labelText: LocaleKeys.street.tr(),
-                  controller: form.streetController,
-                  keyboardType: TextInputType.text,
-                ),
-                12.vGap,
-                CustomTextFormField(
-                  labelText: LocaleKeys.house_number.tr(),
-                  controller: form.houseNumberController,
-                  keyboardType: TextInputType.text,
-                ),
-                12.vGap,
-                CustomTextFormField(
-                  labelText: LocaleKeys.floor.tr(),
-                  controller: form.floorController,
-                  keyboardType: TextInputType.number,
-                  validator: Validators.numbersValidate,
-                ),
-                12.vGap,
-                CustomTextFormField(
-                  labelText: LocaleKeys.apartment_number.tr(),
-                  controller: form.apartmentNumberController,
-                  keyboardType: TextInputType.number,
-                  validator: Validators.numbersValidate,
                 ),
                 20.vGap,
                 BlocBuilder<UserProfileCubit, UserProfileState>(
@@ -128,8 +84,9 @@ class EditProfileView extends StatelessWidget {
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Theme.of(context)
-                                      .scaffoldBackgroundColor,
+                                  color: Theme.of(
+                                    context,
+                                  ).scaffoldBackgroundColor,
                                 ),
                               )
                             : null,

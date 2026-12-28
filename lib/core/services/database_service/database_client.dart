@@ -13,6 +13,12 @@ abstract class DatabaseClient {
     required Map<String, dynamic> data,
   });
 
+  /// Inserts the row, or updates it when the primary key is already there.
+  Future<void> upsertData({
+    required String table,
+    required Map<String, dynamic> data,
+  });
+
   Future<void> updateData({
     required String table,
     required String id,

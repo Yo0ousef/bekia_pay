@@ -1,10 +1,13 @@
 import 'package:bekia_pay/app/router/app_routes.dart';
 import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/app/theming/theming_typography.dart';
+import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cubit.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_state.dart';
 import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit/user_profile_cubit.dart';
+import 'package:bekia_pay/features/options/presentation/ui/widgets/customer_address_gate.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/option_tile.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/show_language_dialoge.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -37,31 +40,10 @@ class OptionsListViewBody extends StatelessWidget {
         ),
         optionTile(
           context,
-          icon: Icons.settings,
-          title: LocaleKeys.profile.tr(),
+          icon: Icons.location_on_outlined,
+          title: LocaleKeys.delivery_details.tr(),
           onTap: () async {
-            final profileState = context.read<UserProfileCubit>().state;
-            final user = profileState.maybeWhen(
-              success: (user) => user,
-              orElse: () => null,
-            );
-            if (user == null) return;
-            final updated = await Navigator.pushNamed(
-              context,
-              AppRoutes.profileSettings.route,
-              arguments: user,
-            );
-            if (updated == true && context.mounted) {
-              context.read<UserProfileCubit>().fetchUserProfile();
-            }
-          },
-        ),
-        optionTile(
-          context,
-          icon: Icons.password,
-          title: LocaleKeys.change_password.tr(),
-          onTap: () {
-            Navigator.pushNamed(context, AppRoutes.changePassword.route);
+            await showCustomerAddressSheet(context);
           },
         ),
         optionTile(
@@ -87,9 +69,11 @@ class OptionsListViewBody extends StatelessWidget {
         BlocConsumer<SignOutCubit, SignOutState>(
           listener: (context, state) {
             if (state is SignOutSuccess) {
+              context.read<PointsCubit>().clearPoints();
+              context.read<CartCubit>().clearCart();
               Navigator.pushNamedAndRemoveUntil(
                 context,
-                AppRoutes.signIn.route,
+                AppRoutes.auth.route,
                 (route) => false,
               );
             }

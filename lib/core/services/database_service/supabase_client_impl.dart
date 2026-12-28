@@ -70,6 +70,15 @@ class SupabaseClientImpl implements DatabaseClient {
   }
 
   @override
+  Future<void> upsertData({
+    required String table,
+    required Map<String, dynamic> data,
+  }) async {
+    // The primary key is in the payload, so PostgREST conflicts on it.
+    await _supabaseClient.from(table).upsert(data);
+  }
+
+  @override
   Future<void> updateData({
     required String table,
     required String id,

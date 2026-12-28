@@ -8,11 +8,7 @@ import 'package:bekia_pay/core/shared/logic/visibility_cubit.dart';
 import 'package:bekia_pay/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:bekia_pay/features/auth/data/repos_impl/auth_repo_impl.dart';
 import 'package:bekia_pay/features/auth/domain/repos/auth_repo.dart';
-import 'package:bekia_pay/features/auth/domain/use_cases/send_password_reset_email_use_case.dart';
-import 'package:bekia_pay/features/auth/domain/use_cases/sign_in_use_case.dart';
-import 'package:bekia_pay/features/auth/domain/use_cases/sign_up_use_case.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/sign_in_cubit.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/sign_up_cubit.dart';
+import 'package:bekia_pay/features/auth/domain/use_cases/sign_in_with_google_use_case.dart';
 import 'package:bekia_pay/features/cart/data/data_sources/cart_local_data_source.dart';
 import 'package:bekia_pay/features/cart/data/repos_impl/cart_repo_impl.dart';
 import 'package:bekia_pay/features/cart/domain/repos/cart_repo.dart';
@@ -44,12 +40,14 @@ import 'package:bekia_pay/features/on_boarding/presentation/cubits/boarding_cubi
 import 'package:bekia_pay/features/options/data/data_sources/options_remote_data_source.dart';
 import 'package:bekia_pay/features/options/data/repos_impl/options_repo_impl.dart';
 import 'package:bekia_pay/features/options/domain/repos/options_repo.dart';
+import 'package:bekia_pay/features/auth/presentation/cubits/google_sign_in_cubit.dart';
+import 'package:bekia_pay/features/options/domain/use_cases/get_customer_address_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/get_user_profile_use_case.dart';
+import 'package:bekia_pay/features/options/domain/use_cases/save_customer_address_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/sign_out_use_case.dart';
-import 'package:bekia_pay/features/options/domain/use_cases/update_password_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/update_user_profile_use_case.dart';
+import 'package:bekia_pay/features/options/presentation/logic/customer_address_cubit/customer_address_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_cubit.dart';
-import 'package:bekia_pay/features/options/presentation/logic/update_password_cubit/update_password_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit/user_profile_cubit.dart';
 import 'package:bekia_pay/features/orders/data/data_sources/order_remote_data_source.dart';
 import 'package:bekia_pay/features/orders/data/repos_impl/order_repo_impl.dart';
@@ -156,7 +154,10 @@ class DependencyInjection {
       () => FavouriteRepoImpl(getIt<FavouritesRemoteDataSource>()),
     );
     getIt.registerLazySingleton<OptionsRepo>(
-      () => OptionsRepoImpl(getIt<OptionsRemoteDataSource>()),
+      () => OptionsRepoImpl(
+        getIt<OptionsRemoteDataSource>(),
+        Supabase.instance.client,
+      ),
     );
     getIt.registerLazySingleton<CartRepo>(
       () => CartRepoImpl(getIt<CartLocalDataSource>()),
@@ -203,13 +204,7 @@ class DependencyInjection {
       () => CancelSubscriptionRequestUseCase(getIt<SubscriptionRepo>()),
     );
     getIt.registerLazySingleton(
-      () => SignInUseCase(repository: getIt<AuthRepo>()),
-    );
-    getIt.registerLazySingleton(
-      () => SignUpUseCase(repository: getIt<AuthRepo>()),
-    );
-    getIt.registerLazySingleton(
-      () => SendPasswordResetEmailUseCase(repository: getIt<AuthRepo>()),
+      () => SignInWithGoogleUseCase(repository: getIt<AuthRepo>()),
     );
     getIt.registerLazySingleton<GetFavouriteIdsUseCase>(
       () => GetFavouriteIdsUseCase(getIt<FavouriteRepo>()),
@@ -226,8 +221,11 @@ class DependencyInjection {
     getIt.registerLazySingleton<UpdateUserProfileUseCase>(
       () => UpdateUserProfileUseCase(getIt<OptionsRepo>()),
     );
-    getIt.registerLazySingleton<UpdatePasswordUseCase>(
-      () => UpdatePasswordUseCase(getIt<OptionsRepo>()),
+    getIt.registerLazySingleton<GetCustomerAddressUseCase>(
+      () => GetCustomerAddressUseCase(getIt<OptionsRepo>()),
+    );
+    getIt.registerLazySingleton<SaveCustomerAddressUseCase>(
+      () => SaveCustomerAddressUseCase(getIt<OptionsRepo>()),
     );
     getIt.registerLazySingleton<SignOutUseCase>(
       () => SignOutUseCase(getIt<OptionsRepo>()),
@@ -259,12 +257,18 @@ class DependencyInjection {
     // Cubits
     getIt.registerLazySingleton<BoardingCubit>(() => BoardingCubit());
     getIt.registerFactory<VisibilityCubit>(() => VisibilityCubit());
-    getIt.registerFactory<SignInCubit>(
-      () => SignInCubit(getIt<SignInUseCase>()),
-    );
     getIt.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
-    getIt.registerFactory<SignUpCubit>(
-      () => SignUpCubit(getIt<SignUpUseCase>()),
+    getIt.registerFactory<GoogleSignInCubit>(
+      () => GoogleSignInCubit(
+        signInWithGoogle: getIt<SignInWithGoogleUseCase>(),
+        signedInEvents: getIt<AuthRepo>().signedInEvents,
+      ),
+    );
+    getIt.registerFactory<CustomerAddressCubit>(
+      () => CustomerAddressCubit(
+        getAddress: getIt<GetCustomerAddressUseCase>(),
+        saveAddress: getIt<SaveCustomerAddressUseCase>(),
+      ),
     );
     getIt.registerFactory<OffersCubit>(
       () => OffersCubit(getOffers: getIt<GetOffersUseCase>()),
@@ -317,9 +321,6 @@ class DependencyInjection {
         getUserProfileUseCase: getIt<GetUserProfileUseCase>(),
         updateUserProfileUseCase: getIt<UpdateUserProfileUseCase>(),
       ),
-    );
-    getIt.registerFactory<UpdatePasswordCubit>(
-      () => UpdatePasswordCubit(getIt<UpdatePasswordUseCase>()),
     );
 
     // Repositories

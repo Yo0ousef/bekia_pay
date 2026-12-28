@@ -1,4 +1,5 @@
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/app/theming/theming_typography.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,22 +72,46 @@ class _PhoneFieldState extends State<PhoneField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DropdownButton<_PhoneCountry>(
           value: _country,
+          isDense: true,
+          dropdownColor: theme.scaffoldBackgroundColor,
+          style: ThemingTypography.styleRegular20(context).copyWith(
+            color: theme.colorScheme.onSurface,
+          ),
           underline: const SizedBox.shrink(),
           onChanged: (country) {
             if (country == null) return;
             setState(() => _country = country);
             _notifyChanged(_controller.text);
           },
+          selectedItemBuilder: (context) => PhoneField._countries
+              .map(
+                (country) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    country.dialCode,
+                    style: ThemingTypography.styleRegular20(context).copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
           items: PhoneField._countries
               .map(
                 (country) => DropdownMenuItem(
                   value: country,
-                  child: Text('${country.name} ${country.dialCode}'),
+                  child: Text(
+                    '${country.name} ${country.dialCode}',
+                    style: ThemingTypography.styleRegular20(context).copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
                 ),
               )
               .toList(),

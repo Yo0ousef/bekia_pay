@@ -1,12 +1,7 @@
-import 'package:bekia_pay/features/auth/domain/entities/auth_user_entity.dart';
-
 abstract class AuthRepo {
-  Future<void> signIn({required String email, required String password});
+  Future<void> signInWithGoogle();
 
-  Future<void> signUp({
-    required AuthUserEntity user,
-    required String password,
-  });
-
-  Future<void> sendPasswordResetEmail({required String email});
+  /// Emits every time a session becomes active, including the one the browser
+  /// hands back after Google sign-in.
+  Stream<void> get signedInEvents;
 }

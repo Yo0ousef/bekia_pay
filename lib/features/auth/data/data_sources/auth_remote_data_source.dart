@@ -1,21 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bekia_pay/core/config/app_config.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
-import 'package:bekia_pay/features/auth/data/models/auth_user_model.dart';
 import 'package:bekia_pay/features/auth/domain/errors/auth_failure.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class AuthRemoteDataSource {
-  Future<void> signIn({required String email, required String password});
+  Future<void> signInWithGoogle();
 
-  Future<void> signUp({
-    required AuthUserModel user,
-    required String password,
-  });
-
-  Future<void> sendPasswordResetEmail({required String email});
+  Stream<void> signedInEvents();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -24,19 +19,27 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   const AuthRemoteDataSourceImpl({required this.supabaseClient});
 
   @override
-  Future<void> signIn({required String email, required String password}) async {
+  Future<void> signInWithGoogle() async {
     try {
-      final response = await supabaseClient.auth.signInWithPassword(
-        email: email,
-        password: password,
-      ).timeout(const Duration(seconds: 15));
-      if (response.session == null || response.session!.accessToken.isEmpty) {
-        throw AuthFailure(LocaleKeys.session_creation_failed.tr());
+      // On Android this opens the external browser; the browser then redirects
+      // to AppConfig.oauthRedirectUrl and the OS hands the link back to the
+      // app. The bool only says the browser opened, nothing more.
+      final launched = await supabaseClient.auth
+          .signInWithOAuth(
+            OAuthProvider.google,
+            redirectTo: AppConfig.oauthRedirectUrl,
+          )
+          .timeout(const Duration(seconds: 30));
+      if (!launched) {
+        throw AuthFailure(LocaleKeys.google_sign_in_failed.tr());
       }
     } on AuthFailure {
       rethrow;
-    } on AuthException catch (error) {
-      throw AuthFailure(_authErrorMessage(error));
+    } on AuthException {
+      // With one provider there is nothing useful to tell apart: a disabled
+      // provider, a bad client id and a redirect mismatch all look the same to
+      // the app, and all of them end in the same sentence.
+      throw AuthFailure(LocaleKeys.google_sign_in_failed.tr());
     } on SocketException {
       throw AuthFailure(LocaleKeys.no_internet_connection.tr());
     } on TimeoutException {
@@ -47,76 +50,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> signUp({
-    required AuthUserModel user,
-    required String password,
-  }) async {
-    try {
-      final response = await supabaseClient.auth.signUp(
-        email: user.email,
-        password: password,
-      ).timeout(const Duration(seconds: 15));
-      final authUser = response.user;
-      if (response.session == null || authUser == null) {
-        throw AuthFailure(LocaleKeys.session_creation_failed.tr());
-      }
-
-      await supabaseClient.from('profiles').insert(user.toJson(id: authUser.id));
-      await supabaseClient.auth.signOut();
-    } on AuthFailure {
-      rethrow;
-    } on AuthException catch (error) {
-      throw AuthFailure(_authErrorMessage(error, isSignUp: true));
-    } on SocketException {
-      throw AuthFailure(LocaleKeys.no_internet_connection.tr());
-    } on TimeoutException {
-      throw AuthFailure(LocaleKeys.request_timed_out.tr());
-    } catch (_) {
-      throw AuthFailure(LocaleKeys.something_went_wrong.tr());
-    }
-  }
-
-  @override
-  Future<void> sendPasswordResetEmail({required String email}) async {
-    try {
-      await supabaseClient.auth
-          .resetPasswordForEmail(email)
-          .timeout(const Duration(seconds: 15));
-    } on AuthException catch (error) {
-      throw AuthFailure(_authErrorMessage(error));
-    } on SocketException {
-      throw AuthFailure(LocaleKeys.no_internet_connection.tr());
-    } on TimeoutException {
-      throw AuthFailure(LocaleKeys.request_timed_out.tr());
-    } catch (_) {
-      throw AuthFailure(LocaleKeys.something_went_wrong.tr());
-    }
-  }
-
-  String _authErrorMessage(AuthException error, {bool isSignUp = false}) {
-    switch (error.statusCode) {
-      case '400':
-        if (error.message.contains('Invalid login credentials')) {
-          return LocaleKeys.invaild_email_password.tr();
-        }
-        if (error.message.contains('Email not confirmed')) {
-          return LocaleKeys.please_verify_email.tr();
-        }
-        if (error.message.contains('User already registered')) {
-          return LocaleKeys.email_already_used.tr();
-        }
-        if (error.message.contains('Password should')) {
-          return LocaleKeys.password_too_weak.tr();
-        }
-        return error.message;
-      case '422':
-        return isSignUp
-            ? LocaleKeys.email_already_used.tr()
-            : LocaleKeys.invaild_email_format.tr();
-      case '429':
-        return LocaleKeys.too_many_login_attempts.tr();
-      default:
-        return error.message;
-    }
-  }
+  Stream<void> signedInEvents() => supabaseClient.auth.onAuthStateChange
+      .where(
+        (state) =>
+            state.event == AuthChangeEvent.signedIn && state.session != null,
+      )
+      .map((_) {});
 }

@@ -50,7 +50,7 @@ class OnBoardingViewBody extends StatelessWidget {
                     Prefs.setBool(AppConstants.seenBoarding, true);
                     Navigator.pushReplacementNamed(
                       context,
-                      AppRoutes.signIn.route,
+                      AppRoutes.auth.route,
                     );
                   },
                   text: LocaleKeys.get_started.tr(),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bekia_pay/features/cart/domain/entities/cart_item_entity.dart';
 import 'package:bekia_pay/features/cart/domain/use_cases/add_item_use_case.dart';
 import 'package:bekia_pay/features/cart/domain/use_cases/clear_cart_use_case.dart';
@@ -12,6 +14,7 @@ class CartCubit extends Cubit<CartState> {
   final RemoveItemUseCase removeItemUseCase;
   final ClearCartUseCase clearCartUseCase;
   late final Future<void> _initialLoad;
+  Future<void> _lock = Future<void>.value();
 
   CartCubit({
     required this.getCartItemsUseCase,
@@ -20,6 +23,18 @@ class CartCubit extends Cubit<CartState> {
     required this.clearCartUseCase,
   }) : super(const CartState(isLoading: true)) {
     _initialLoad = loadCart();
+  }
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final previousLock = _lock;
+    final completer = Completer<void>();
+    _lock = completer.future;
+
+    return previousLock.then((_) async {
+      return await action();
+    }).whenComplete(() {
+      completer.complete();
+    });
   }
 
   Future<void> loadCart() async {
@@ -36,9 +51,9 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  Future<void> addItem(CartItemEntity item) async {
+  Future<void> addItem(CartItemEntity item) => _enqueue(() async {
     await _initialLoad;
-    if (isClosed || state.isSaving) return;
+    if (isClosed) return;
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
       final items = await addItemUseCase(item);
@@ -48,11 +63,11 @@ class CartCubit extends Cubit<CartState> {
         emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       }
     }
-  }
+  });
 
-  Future<void> removeItem(CartItemEntity item) async {
+  Future<void> removeItem(CartItemEntity item) => _enqueue(() async {
     await _initialLoad;
-    if (isClosed || state.isSaving) return;
+    if (isClosed) return;
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
       final items = await removeItemUseCase(item.productId);
@@ -62,11 +77,11 @@ class CartCubit extends Cubit<CartState> {
         emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       }
     }
-  }
+  });
 
-  Future<void> clearCart() async {
+  Future<void> clearCart() => _enqueue(() async {
     await _initialLoad;
-    if (isClosed || state.isSaving) return;
+    if (isClosed) return;
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
       await clearCartUseCase();
@@ -80,5 +95,5 @@ class CartCubit extends Cubit<CartState> {
         emit(state.copyWith(isSaving: false, errorMessage: error.toString()));
       }
     }
-  }
+  });
 }

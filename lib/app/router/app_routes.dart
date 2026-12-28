@@ -1,19 +1,15 @@
 enum AppRoutes {
   home("/home"),
   gate("/gate"),
+  auth("/auth"),
   shop("/shop"),
   cart("/cart"),
-  signUp("/signUp"),
-  signIn("/signIn"),
-  forgotPassword("/forgotPassword"),
   materials("/materials"),
   orders("/orders"),
   onBoarding("/onBoarding"),
   favourites("/favourites"),
   offerDetails("/offerDetails"),
   orderDetails("/orderDetails"),
-  profileSettings("/profileSettings"),
-  changePassword("/changePassword"),
   subscription("/subscription");
 
   final String route;

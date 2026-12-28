@@ -4,19 +4,23 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PointsRepo {
   Future<ApiResult<num>> getPoints() async {
-    final session = Supabase.instance.client.auth.currentSession;
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      return ApiResult.failure("User not logged in");
+    }
     try {
-      final userData = await Supabase.instance.client
+      final response = await Supabase.instance.client
           .from("profiles")
           .select("points_balance")
-          .eq("id", session!.user.id)
+          .eq("id", user.id)
+          .maybeSingle()
           .timeout(5.sec);
-      if (userData.isNotEmpty) {
-        final num points = userData.first["points_balance"] as num;
-        return ApiResult.success(points);
-      } else {
-        return ApiResult.failure("something went wrong with user");
+
+      if (response == null) {
+        return ApiResult.failure("User profile not found");
       }
+      final num points = (response["points_balance"] as num?) ?? 0;
+      return ApiResult.success(points);
     } catch (exception) {
       return ApiResult.failure(exception.toString());
     }

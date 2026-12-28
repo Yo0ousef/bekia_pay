@@ -10,6 +10,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_state.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/check_out_cubit/check_out_cubit.dart';
+import 'package:bekia_pay/features/options/presentation/ui/widgets/customer_address_gate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -118,7 +119,7 @@ class CartCheckOutButton extends StatelessWidget {
                               ),
                               onPressed: isDisabled
                                   ? null
-                                  : () {
+                                  : () async {
                                       if (isInsufficient) {
                                         showToastSnackBar(
                                           context,
@@ -126,11 +127,16 @@ class CartCheckOutButton extends StatelessWidget {
                                               .insufficient_points
                                               .tr(),
                                         );
-                                      } else {
-                                        context.read<CheckOutCubit>().checkOut(
-                                          items: cartItems,
-                                        );
+                                        return;
                                       }
+                                      final hasAddress =
+                                          await ensureCustomerAddress(context);
+                                      if (!hasAddress || !context.mounted) {
+                                        return;
+                                      }
+                                      context.read<CheckOutCubit>().checkOut(
+                                        items: cartItems,
+                                      );
                                     },
                               child: isLoading
                                   ? AppConstants.loading.center

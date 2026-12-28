@@ -1,11 +1,13 @@
 import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/app/theming/theming_typography.dart';
+import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/options/presentation/ui/widgets/customer_address_gate.dart';
 import 'package:bekia_pay/features/subscription/domain/entities/subscription_plan_entity.dart';
 import 'package:bekia_pay/features/subscription/presentation/cubits/subscription_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SubscriptionButton extends StatefulWidget {
   const SubscriptionButton({
@@ -27,25 +29,36 @@ class _SubscriptionButtonState extends State<SubscriptionButton> {
   bool _isLoading = false;
 
   Future<void> _subscribe() async {
+    if (_isLoading) return;
+    final cubit = context.read<SubscriptionCubit>();
     setState(() => _isLoading = true);
-    String message;
+    String? message;
     try {
       if (widget.isCancelRequest) {
-        await context.read<SubscriptionCubit>().cancelRequest();
+        await cubit.cancelRequest();
         message = 'Subscription request cancelled.';
       } else {
-        await context.read<SubscriptionCubit>().subscribe(widget.plan.id);
+        // A subscription is what makes a pickup possible, so the address is
+        // asked for here and nowhere earlier.
+        final hasAddress = await ensureCustomerAddress(context);
+        if (!hasAddress) return;
+        await cubit.subscribe(widget.plan.id);
         message = 'Subscription request placed. Pay cash on delivery.';
       }
     } catch (error, stackTrace) {
       debugPrint('Subscription request failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      message = 'Could not place subscription request: $error';
+      message = error.toString().contains('delivery address')
+          ? LocaleKeys.address_required_for_subscription.tr()
+          : 'Could not place subscription request: $error';
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
+
     if (!mounted) return;
-    setState(() => _isLoading = false);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    final text = message;
+    if (text == null) return;
+    showToastSnackBar(context, message: message, isError: true);
   }
 
   @override

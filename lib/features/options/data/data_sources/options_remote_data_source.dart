@@ -9,9 +9,12 @@ abstract class OptionsRemoteDataSource {
     required Map<String, dynamic> profile,
   });
 
-  Future<void> updatePassword({
-    required String currentPassword,
-    required String newPassword,
+  /// Null when the customer has not given an address yet.
+  Future<Map<String, dynamic>?> getCustomerAddress();
+
+  Future<void> saveCustomerAddress({
+    required String userId,
+    required Map<String, dynamic> address,
   });
 
   Future<void> signOut();
@@ -24,9 +27,10 @@ class OptionsRemoteDataSourceImpl implements OptionsRemoteDataSource {
   final SupabaseClient _supabaseClient;
 
   OptionsRemoteDataSourceImpl({
-    required this._databaseClient,
-    required this._supabaseClient,
-  });
+    required DatabaseClient databaseClient,
+    required SupabaseClient supabaseClient,
+  }) : _databaseClient = databaseClient,
+       _supabaseClient = supabaseClient;
 
   String get _userId {
     final userId = _supabaseClient.auth.currentUser?.id;
@@ -59,21 +63,24 @@ class OptionsRemoteDataSourceImpl implements OptionsRemoteDataSource {
   }
 
   @override
-  Future<void> updatePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
-    final user = _supabaseClient.auth.currentUser;
-    final email = user?.email;
-    if (user == null || email == null) {
-      throw StateError('Not authenticated');
-    }
-
-    await _supabaseClient.auth
-        .signInWithPassword(email: email, password: currentPassword)
+  Future<Map<String, dynamic>?> getCustomerAddress() async {
+    final rows = await _databaseClient
+        .getData(table: 'customer_addresses', queryParams: {'user_id': _userId})
         .timeout(_requestTimeout);
-    await _supabaseClient.auth
-        .updateUser(UserAttributes(password: newPassword))
+    if (rows.isEmpty) return null;
+    return rows.first;
+  }
+
+  @override
+  Future<void> saveCustomerAddress({
+    required String userId,
+    required Map<String, dynamic> address,
+  }) {
+    if (userId != _userId) {
+      throw StateError('Cannot update a different customer address');
+    }
+    return _databaseClient
+        .upsertData(table: 'customer_addresses', data: address)
         .timeout(_requestTimeout);
   }
 

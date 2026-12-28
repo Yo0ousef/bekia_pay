@@ -1,13 +1,6 @@
 import 'package:bekia_pay/app/dependency_injection/dependency_injection.dart';
 import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cubit.dart';
-import 'package:bekia_pay/core/shared/logic/visibility_cubit.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/forgot_password_cubit.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/sign_in_cubit.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/sign_up_cubit.dart';
-import 'package:bekia_pay/features/auth/domain/use_cases/send_password_reset_email_use_case.dart';
-import 'package:bekia_pay/features/auth/presentation/views/forgot_password_view.dart';
-import 'package:bekia_pay/features/auth/presentation/views/sign_in_view.dart';
-import 'package:bekia_pay/features/auth/presentation/views/sign_up_view.dart';
+import 'package:bekia_pay/features/auth/presentation/views/auth_view.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_count_cubit.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/check_out_cubit/check_out_cubit.dart';
@@ -25,14 +18,8 @@ import 'package:bekia_pay/features/materials/presentation/views/materials_view.d
 import 'package:bekia_pay/features/offer_details/offer_details_view.dart';
 import 'package:bekia_pay/features/on_boarding/presentation/cubits/boarding_cubit.dart';
 import 'package:bekia_pay/features/on_boarding/presentation/views/on_boarding_view.dart';
-import 'package:bekia_pay/features/options/domain/entities/user_entity.dart';
-import 'package:bekia_pay/features/options/presentation/controllers/change_password_form_controller.dart';
-import 'package:bekia_pay/features/options/presentation/controllers/edit_profile_form_controller.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_cubit.dart';
-import 'package:bekia_pay/features/options/presentation/logic/update_password_cubit/update_password_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/user_profile_cubit/user_profile_cubit.dart';
-import 'package:bekia_pay/features/options/presentation/ui/change_password_view.dart';
-import 'package:bekia_pay/features/options/presentation/ui/edit_profile_view.dart';
 import 'package:bekia_pay/features/orders/domain/entities/order_entity.dart';
 import 'package:bekia_pay/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:bekia_pay/features/orders/presentation/views/order_details_view.dart';
@@ -51,6 +38,8 @@ class AppRouter {
 
   static Route onGeneratedRoute(RouteSettings settings) {
     switch (AppRoutes.fromRoute(settings.name)) {
+      case AppRoutes.auth:
+        return MaterialPageRoute(builder: (context) => const AuthView());
       case AppRoutes.home:
         return MaterialPageRoute(
           builder: (context) => MultiBlocProvider(
@@ -64,7 +53,7 @@ class AppRouter {
                 create: (_) => DependencyInjection.getIt<CartCountCubit>(),
               ),
               BlocProvider.value(
-                value: DependencyInjection.getIt<PointsCubit>(),
+                value: DependencyInjection.getIt<PointsCubit>()..getPoints(),
               ),
               BlocProvider(create: (_) => HomeNavigationCubit()),
               BlocProvider(
@@ -87,70 +76,11 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) => OfferDetailsView(offer: offer),
         );
-      case AppRoutes.signIn:
-        return MaterialPageRoute(
-          builder: (context) => MultiBlocProvider(
-            providers: [
-              BlocProvider(
-                create: (_) => DependencyInjection.getIt<SignInCubit>(),
-              ),
-              BlocProvider(
-                create: (_) => DependencyInjection.getIt<VisibilityCubit>(),
-              ),
-            ],
-            child: const SignInView(),
-          ),
-        );
-      case AppRoutes.signUp:
-        return MaterialPageRoute(
-          builder: (context) => MultiBlocProvider(
-            providers: [
-              BlocProvider(
-                create: (_) => DependencyInjection.getIt<SignUpCubit>(),
-              ),
-            ],
-            child: const SignUpView(),
-          ),
-        );
-      case AppRoutes.forgotPassword:
-        final initialEmail = settings.arguments as String?;
-        return MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (_) => ForgotPasswordCubit(
-              DependencyInjection.getIt<SendPasswordResetEmailUseCase>(),
-              initialEmail: initialEmail,
-            ),
-            child: const ForgotPasswordView(),
-          ),
-        );
       case AppRoutes.subscription:
         return MaterialPageRoute(
           builder: (context) => BlocProvider(
             create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
             child: const SubscriptionView(),
-          ),
-        );
-      case AppRoutes.profileSettings:
-        final user = settings.arguments as UserEntity;
-        return MaterialPageRoute(
-          builder: (_) => RepositoryProvider(
-            create: (_) => EditProfileFormController(user),
-            dispose: (controller) => controller.dispose(),
-            child: BlocProvider(
-              create: (_) => DependencyInjection.getIt<UserProfileCubit>(),
-              child: const EditProfileView(),
-            ),
-          ),
-        );
-      case AppRoutes.changePassword:
-        return MaterialPageRoute(
-          builder: (_) => RepositoryProvider(
-            create: (_) => ChangePasswordFormController(),
-            dispose: (controller) => controller.dispose(),
-            child: BlocProvider(
-              create: (_) => DependencyInjection.getIt<UpdatePasswordCubit>(),
-              child: const ChangePasswordView(),
-            ),
           ),
         );
       case AppRoutes.shop:
@@ -192,7 +122,7 @@ class AppRouter {
                 value: DependencyInjection.getIt<CheckOutCubit>(),
               ),
               BlocProvider.value(
-                value: DependencyInjection.getIt<PointsCubit>(),
+                value: DependencyInjection.getIt<PointsCubit>()..getPoints(),
               ),
               BlocProvider.value(value: DependencyInjection.getIt<CartCubit>()),
             ],
@@ -224,7 +154,7 @@ class AppRouter {
                     DependencyInjection.getIt<OrdersCubit>()..fetchOrders(),
               ),
               BlocProvider.value(
-                value: DependencyInjection.getIt<PointsCubit>(),
+                value: DependencyInjection.getIt<PointsCubit>()..getPoints(),
               ),
             ],
             child: const OrdersView(),
@@ -239,7 +169,7 @@ class AppRouter {
                 create: (_) => DependencyInjection.getIt<OrdersCubit>(),
               ),
               BlocProvider.value(
-                value: DependencyInjection.getIt<PointsCubit>(),
+                value: DependencyInjection.getIt<PointsCubit>()..getPoints(),
               ),
             ],
             child: OrderDetailsView(order: order),

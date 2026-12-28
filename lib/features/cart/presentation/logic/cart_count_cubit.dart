@@ -10,7 +10,9 @@ class CartCountCubit extends Cubit<int> {
 
   CartCountCubit(this._cartCubit) : super(_cartCubit.state.uniqueProductCount) {
     _cartSubscription = _cartCubit.stream.listen((items) {
-      emit(items.uniqueProductCount);
+      if (!isClosed) {
+        emit(items.uniqueProductCount);
+      }
     });
   }
 
