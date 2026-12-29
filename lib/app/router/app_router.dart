@@ -61,9 +61,8 @@ class AppRouter {
               BlocProvider(
                 create: (_) => DependencyInjection.getIt<UserProfileCubit>(),
               ),
-              BlocProvider(
-                create: (_) =>
-                    DependencyInjection.getIt<PickupCubit>()..loadCurrent(),
+              BlocProvider.value(
+                value: DependencyInjection.getIt<PickupCubit>(),
               ),
               BlocProvider(
                 create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
@@ -89,9 +88,8 @@ class AppRouter {
               BlocProvider(
                 create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
               ),
-              BlocProvider(
-                create: (_) =>
-                    DependencyInjection.getIt<PickupCubit>()..loadCurrent(),
+              BlocProvider.value(
+                value: DependencyInjection.getIt<PickupCubit>(),
               ),
             ],
             child: const SubscriptionView(),
@@ -99,9 +97,8 @@ class AppRouter {
         );
       case AppRoutes.pickup:
         return MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (_) =>
-                DependencyInjection.getIt<PickupCubit>()..loadCurrent(),
+          builder: (_) => BlocProvider.value(
+            value: DependencyInjection.getIt<PickupCubit>(),
             child: const PickupView(),
           ),
         );

@@ -9,8 +9,19 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PickupView extends StatelessWidget {
+class PickupView extends StatefulWidget {
   const PickupView({super.key});
+
+  @override
+  State<PickupView> createState() => _PickupViewState();
+}
+
+class _PickupViewState extends State<PickupView> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<PickupCubit>().loadCurrent();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +40,13 @@ class PickupView extends StatelessWidget {
             idle: () => _IdlePickupView(),
             loading: () => const Center(child: CircularProgressIndicator()),
             pending: (pickup) => _PendingPickupView(pickup: pickup),
-            failure: (_, message) => Center(
+            failure: (reason, _) => Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(message, textAlign: TextAlign.center),
+                    Text(reason.localizedMessage, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     TextButton.icon(
                       onPressed: () =>

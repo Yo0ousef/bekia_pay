@@ -343,7 +343,7 @@ class DependencyInjection {
         updateUserProfileUseCase: getIt<UpdateUserProfileUseCase>(),
       ),
     );
-    getIt.registerFactory<PickupCubit>(
+    getIt.registerLazySingleton<PickupCubit>(
       () => PickupCubit(
         requestPickupUseCase: getIt<RequestPickupUseCase>(),
         getCurrentPickupUseCase: getIt<GetCurrentPickupUseCase>(),

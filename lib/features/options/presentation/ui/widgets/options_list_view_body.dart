@@ -6,6 +6,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_cubit/cart_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/logic/sign_out_cubit/sign_out_state.dart';
+import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/customer_address_gate.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/option_tile.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/show_language_dialoge.dart';
@@ -68,6 +69,7 @@ class OptionsListViewBody extends StatelessWidget {
         BlocConsumer<SignOutCubit, SignOutState>(
           listener: (context, state) {
             if (state is SignOutSuccess) {
+              context.read<PickupCubit>().reset();
               context.read<PointsCubit>().clearPoints();
               context.read<CartCubit>().clearCart();
               Navigator.pushNamedAndRemoveUntil(
