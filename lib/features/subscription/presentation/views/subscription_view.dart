@@ -3,15 +3,13 @@ import 'package:bekia_pay/app/theming/theming_typography.dart';
 import 'package:bekia_pay/core/shared/widgets/reload.dart';
 import 'package:bekia_pay/core/utils/constants/app_constants.dart';
 import 'package:bekia_pay/core/utils/extensions/context_extensions.dart';
-import 'package:bekia_pay/core/utils/extensions/num_extensions.dart';
 import 'package:bekia_pay/core/utils/extensions/widget_extensions.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
-import 'package:bekia_pay/features/pickup/presentation/views/widgets/request_pickup_button.dart';
 import 'package:bekia_pay/features/subscription/presentation/cubits/subscription_cubit.dart';
 import 'package:bekia_pay/features/subscription/presentation/views/widgets/subscription_plan_card.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SubscriptionView extends StatelessWidget {
   const SubscriptionView({super.key});
@@ -58,13 +56,6 @@ class SubscriptionView extends StatelessWidget {
                         },
                       ),
                     ),
-                    if (activePlanId != null) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: const RequestPickupButton(),
-                      ),
-                      24.vGap,
-                    ],
                   ],
                 ),
               );
