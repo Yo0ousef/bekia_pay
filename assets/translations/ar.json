@@ -100,5 +100,14 @@
   "save_and_continue": "حفظ ومتابعة",
   "phone_already_used": "رقم الهاتف هذا مسجّل في حساب آخر.",
   "address_required_for_subscription": "أضف رقم هاتفك وعنوانك للاشتراك.",
-  "address_required_for_order": "أضف رقم هاتفك وعنوانك قبل الطلب."
+  "address_required_for_order": "أضف رقم هاتفك وعنوانك قبل الطلب.",
+  "request_pickup": "طلب استلام",
+  "pickup_request_submitted": "تم إرسال طلب الاستلام بنجاح!",
+  "pickup_allowance_used": "لقد استنفذت رصيد الاستلام الأسبوعي لهذه الفترة.",
+  "pickup_no_active_subscription": "لا يوجد اشتراك نشط. يرجى الاشتراك أولاً.",
+  "pickup_address_missing": "يرجى إضافة عنوان التوصيل قبل طلب الاستلام.",
+  "pickup_plan_misconfigured": "رصيد الاستلام الأسبوعي غير مهيأ بشكل صحيح في خطتك.",
+  "pickup_session_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+  "pickup_already_pending": "لديك بالفعل طلب استلام قيد الانتظار.",
+  "pickup_could_not_request": "تعذر إرسال طلب الاستلام."
 }

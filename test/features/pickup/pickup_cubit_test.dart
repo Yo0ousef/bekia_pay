@@ -65,7 +65,10 @@ void main() {
       );
       await cubit.requestPickup();
 
-      cubit.state.whenOrNull(
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        success: (_) => fail('Should be failure'),
         failure: (reason, _) => expect(reason, equals(PickupFailureReason.allowanceUsed)),
       );
     });
@@ -77,7 +80,10 @@ void main() {
       );
       await cubit.requestPickup();
 
-      cubit.state.whenOrNull(
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        success: (_) => fail('Should be failure'),
         failure: (reason, _) => expect(reason, equals(PickupFailureReason.noActiveSubscription)),
       );
     });
@@ -89,7 +95,10 @@ void main() {
       );
       await cubit.requestPickup();
 
-      cubit.state.whenOrNull(
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        success: (_) => fail('Should be failure'),
         failure: (reason, _) => expect(reason, equals(PickupFailureReason.addressMissing)),
       );
     });
@@ -101,7 +110,10 @@ void main() {
       );
       await cubit.requestPickup();
 
-      cubit.state.whenOrNull(
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        success: (_) => fail('Should be failure'),
         failure: (reason, _) => expect(reason, equals(PickupFailureReason.planMisconfigured)),
       );
     });
@@ -113,7 +125,10 @@ void main() {
       );
       await cubit.requestPickup();
 
-      cubit.state.whenOrNull(
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        success: (_) => fail('Should be failure'),
         failure: (reason, _) => expect(reason, equals(PickupFailureReason.sessionExpired)),
       );
     });
@@ -125,7 +140,10 @@ void main() {
       );
       await cubit.requestPickup();
 
-      cubit.state.whenOrNull(
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        success: (_) => fail('Should be failure'),
         failure: (reason, _) => expect(reason, equals(PickupFailureReason.alreadyPending)),
       );
     });

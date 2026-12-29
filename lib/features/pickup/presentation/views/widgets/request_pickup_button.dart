@@ -1,9 +1,11 @@
 import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/app/theming/theming_typography.dart';
 import 'package:bekia_pay/core/utils/show_toast_snack_bar.dart';
+import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/options/presentation/ui/widgets/customer_address_gate.dart';
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_failure_reason.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,11 +13,11 @@ class RequestPickupButton extends StatelessWidget {
   const RequestPickupButton({
     super.key,
     this.color = AppColors.primaryLightColor,
-    this.label = 'Request Pickup',
+    this.label,
   });
 
   final Color color;
-  final String label;
+  final String? label;
 
   Future<void> _handleRequest(BuildContext context) async {
     final hasAddress = await ensureCustomerAddress(context);
@@ -27,31 +29,35 @@ class RequestPickupButton extends StatelessWidget {
   String _getFailureMessage(PickupFailureReason reason, String rawMessage) {
     switch (reason) {
       case PickupFailureReason.allowanceUsed:
-        return 'Weekly pickup allowance already used for this period.';
+        return LocaleKeys.pickup_allowance_used.tr();
       case PickupFailureReason.noActiveSubscription:
-        return 'No active subscription. Please subscribe first.';
+        return LocaleKeys.pickup_no_active_subscription.tr();
       case PickupFailureReason.addressMissing:
-        return 'Add your delivery address before requesting a pickup.';
+        return LocaleKeys.pickup_address_missing.tr();
       case PickupFailureReason.planMisconfigured:
-        return 'Weekly allowance is misconfigured on your plan.';
+        return LocaleKeys.pickup_plan_misconfigured.tr();
       case PickupFailureReason.sessionExpired:
-        return 'Session expired. Please sign in again.';
+        return LocaleKeys.pickup_session_expired.tr();
       case PickupFailureReason.alreadyPending:
-        return 'You already have a pending pickup request.';
+        return LocaleKeys.pickup_already_pending.tr();
       case PickupFailureReason.unknown:
-        return rawMessage.isNotEmpty ? rawMessage : 'Could not request pickup.';
+        return rawMessage.isNotEmpty
+            ? rawMessage
+            : LocaleKeys.pickup_could_not_request.tr();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final displayLabel = label ?? LocaleKeys.request_pickup.tr();
+
     return BlocConsumer<PickupCubit, PickupState>(
       listener: (context, state) {
         state.whenOrNull(
           success: (_) {
             showToastSnackBar(
               context,
-              message: 'Pickup request submitted successfully!',
+              message: LocaleKeys.pickup_request_submitted.tr(),
               isError: false,
             );
           },
@@ -87,7 +93,7 @@ class RequestPickupButton extends StatelessWidget {
                   ),
                 )
               : Text(
-                  label,
+                  displayLabel,
                   style: ThemingTypography.styleBold16(context)
                       .copyWith(color: AppColors.whiteColor),
                 ),

@@ -105,5 +105,14 @@ abstract class  LocaleKeys {
   static const phone_already_used = 'phone_already_used';
   static const address_required_for_subscription = 'address_required_for_subscription';
   static const address_required_for_order = 'address_required_for_order';
+  static const request_pickup = 'request_pickup';
+  static const pickup_request_submitted = 'pickup_request_submitted';
+  static const pickup_allowance_used = 'pickup_allowance_used';
+  static const pickup_no_active_subscription = 'pickup_no_active_subscription';
+  static const pickup_address_missing = 'pickup_address_missing';
+  static const pickup_plan_misconfigured = 'pickup_plan_misconfigured';
+  static const pickup_session_expired = 'pickup_session_expired';
+  static const pickup_already_pending = 'pickup_already_pending';
+  static const pickup_could_not_request = 'pickup_could_not_request';
 
 }

@@ -24,6 +24,7 @@ import 'package:bekia_pay/features/orders/domain/entities/order_entity.dart';
 import 'package:bekia_pay/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:bekia_pay/features/orders/presentation/views/order_details_view.dart';
 import 'package:bekia_pay/features/orders/presentation/views/orders_view.dart';
+import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
 import 'package:bekia_pay/features/shop/presentation/cubits/products_cubit.dart';
 import 'package:bekia_pay/features/shop/presentation/views/shop_view.dart';
 import 'package:bekia_pay/features/subscription/presentation/cubits/subscription_cubit.dart';
@@ -78,8 +79,15 @@ class AppRouter {
         );
       case AppRoutes.subscription:
         return MaterialPageRoute(
-          builder: (context) => BlocProvider(
-            create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
+          builder: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
+              ),
+              BlocProvider(
+                create: (_) => DependencyInjection.getIt<PickupCubit>(),
+              ),
+            ],
             child: const SubscriptionView(),
           ),
         );
