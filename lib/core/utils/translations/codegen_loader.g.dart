@@ -116,7 +116,16 @@ class CodegenLoader extends AssetLoader{
   "save_and_continue": "حفظ ومتابعة",
   "phone_already_used": "رقم الهاتف هذا مسجّل في حساب آخر.",
   "address_required_for_subscription": "أضف رقم هاتفك وعنوانك للاشتراك.",
-  "address_required_for_order": "أضف رقم هاتفك وعنوانك قبل الطلب."
+  "address_required_for_order": "أضف رقم هاتفك وعنوانك قبل الطلب.",
+  "request_pickup": "طلب استلام",
+  "pickup_request_submitted": "تم إرسال طلب الاستلام بنجاح!",
+  "pickup_allowance_used": "لقد استنفذت رصيد الاستلام الأسبوعي لهذه الفترة.",
+  "pickup_no_active_subscription": "لا يوجد اشتراك نشط. يرجى الاشتراك أولاً.",
+  "pickup_address_missing": "يرجى إضافة عنوان التوصيل قبل طلب الاستلام.",
+  "pickup_plan_misconfigured": "رصيد الاستلام الأسبوعي غير مهيأ بشكل صحيح في خطتك.",
+  "pickup_session_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+  "pickup_already_pending": "لديك بالفعل طلب استلام قيد الانتظار.",
+  "pickup_could_not_request": "تعذر إرسال طلب الاستلام."
 };
 static const Map<String,dynamic> _en = {
   "welcome": "Welcome to",
@@ -220,7 +229,16 @@ static const Map<String,dynamic> _en = {
   "save_and_continue": "Save and continue",
   "phone_already_used": "This phone number is already on another account.",
   "address_required_for_subscription": "Add your phone and address to subscribe.",
-  "address_required_for_order": "Add your phone and address before ordering."
+  "address_required_for_order": "Add your phone and address before ordering.",
+  "request_pickup": "Request Pickup",
+  "pickup_request_submitted": "Pickup request submitted successfully!",
+  "pickup_allowance_used": "Weekly pickup allowance already used for this period.",
+  "pickup_no_active_subscription": "No active subscription. Please subscribe first.",
+  "pickup_address_missing": "Add your delivery address before requesting a pickup.",
+  "pickup_plan_misconfigured": "Weekly allowance is misconfigured on your plan.",
+  "pickup_session_expired": "Session expired. Please sign in again.",
+  "pickup_already_pending": "You already have a pending pickup request.",
+  "pickup_could_not_request": "Could not request pickup."
 };
 static const Map<String, Map<String,dynamic>> mapLocales = {"ar": _ar, "en": _en};
 }
