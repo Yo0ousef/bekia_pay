@@ -109,5 +109,12 @@
   "pickup_plan_misconfigured": "رصيد الاستلام الأسبوعي غير مهيأ بشكل صحيح في خطتك.",
   "pickup_session_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
   "pickup_already_pending": "لديك بالفعل طلب استلام قيد الانتظار.",
-  "pickup_could_not_request": "تعذر إرسال طلب الاستلام."
+  "pickup_could_not_request": "تعذر إرسال طلب الاستلام.",
+  "pickup": "الاستلام",
+  "request_a_pickup": "اطلب استلامًا",
+  "no_pending_pickup": "لا يوجد طلب استلام معلّق.",
+  "pending_pickup": "طلب استلام معلّق",
+  "status": "الحالة",
+  "requested_on": "تاريخ الطلب",
+  "points_awarded": "النقاط المكتسبة"
 }

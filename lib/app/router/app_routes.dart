@@ -10,6 +10,7 @@ enum AppRoutes {
   favourites("/favourites"),
   offerDetails("/offerDetails"),
   orderDetails("/orderDetails"),
+  pickup("/pickup"),
   subscription("/subscription");
 
   final String route;

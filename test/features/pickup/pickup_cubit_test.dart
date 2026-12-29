@@ -1,6 +1,7 @@
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_entity.dart';
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_failure_reason.dart';
 import 'package:bekia_pay/features/pickup/domain/repos/pickups_repo.dart';
+import 'package:bekia_pay/features/pickup/domain/use_cases/get_current_pickup_use_case.dart';
 import 'package:bekia_pay/features/pickup/domain/use_cases/request_pickup_use_case.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class FakePickupsRepo implements PickupsRepo {
   Object? errorToThrow;
   PickupEntity? pickupToReturn;
+  PickupEntity? currentPickupToReturn;
 
   @override
   Future<PickupEntity> requestPickup() async {
@@ -16,19 +18,34 @@ class FakePickupsRepo implements PickupsRepo {
       throw errorToThrow!;
     }
     return pickupToReturn ??
-        const PickupEntity(id: 'pick_123', userId: 'usr_456', status: 'pending');
+        const PickupEntity(
+          id: 'pick_123',
+          userId: 'usr_456',
+          status: 'pending',
+        );
+  }
+
+  @override
+  Future<PickupEntity?> getCurrentPickup() async {
+    if (errorToThrow != null) throw errorToThrow!;
+    return currentPickupToReturn;
   }
 }
 
 void main() {
   late FakePickupsRepo fakeRepo;
   late RequestPickupUseCase useCase;
+  late GetCurrentPickupUseCase getCurrentPickupUseCase;
   late PickupCubit cubit;
 
   setUp(() {
     fakeRepo = FakePickupsRepo();
     useCase = RequestPickupUseCase(repository: fakeRepo);
-    cubit = PickupCubit(requestPickupUseCase: useCase);
+    getCurrentPickupUseCase = GetCurrentPickupUseCase(repository: fakeRepo);
+    cubit = PickupCubit(
+      requestPickupUseCase: useCase,
+      getCurrentPickupUseCase: getCurrentPickupUseCase,
+    );
   });
 
   tearDown(() {
@@ -39,21 +56,61 @@ void main() {
     cubit.state.when(
       idle: () => expect(true, isTrue),
       loading: () => fail('Should be idle'),
-      success: (_) => fail('Should be idle'),
+      pending: (_) => fail('Should be idle'),
       failure: (_, _) => fail('Should be idle'),
     );
   });
 
-  test('requestPickup emits success on valid return', () async {
+  test('requestPickup emits pending on valid return', () async {
     await cubit.requestPickup();
     cubit.state.when(
-      idle: () => fail('Should be success'),
-      loading: () => fail('Should be success'),
-      success: (pickup) {
+      idle: () => fail('Should be pending'),
+      loading: () => fail('Should be pending'),
+      pending: (pickup) {
         expect(pickup.id, equals('pick_123'));
         expect(pickup.status, equals('pending'));
       },
-      failure: (_, _) => fail('Should be success'),
+      failure: (_, _) => fail('Should be pending'),
+    );
+  });
+
+  test('loadCurrent emits pending when a current pickup exists', () async {
+    fakeRepo.currentPickupToReturn = const PickupEntity(
+      id: 'pickup_current',
+      userId: 'usr_456',
+      status: 'pending',
+    );
+
+    await cubit.loadCurrent();
+
+    cubit.state.when(
+      idle: () => fail('Should be pending'),
+      loading: () => fail('Should be pending'),
+      pending: (pickup) => expect(pickup.id, equals('pickup_current')),
+      failure: (_, _) => fail('Should be pending'),
+    );
+  });
+
+  test('loadCurrent emits idle when no current pickup exists', () async {
+    await cubit.loadCurrent();
+
+    expect(cubit.state, const PickupState.idle());
+  });
+
+  test('loadCurrent maps read failures to pickup failures', () async {
+    fakeRepo.errorToThrow = const PostgrestException(
+      message: 'Invalid authorization token',
+      code: '28000',
+    );
+
+    await cubit.loadCurrent();
+
+    cubit.state.when(
+      idle: () => fail('Should be failure'),
+      loading: () => fail('Should be failure'),
+      pending: (_) => fail('Should be failure'),
+      failure: (reason, _) =>
+          expect(reason, equals(PickupFailureReason.sessionExpired)),
     );
   });
 
@@ -68,8 +125,9 @@ void main() {
       cubit.state.when(
         idle: () => fail('Should be failure'),
         loading: () => fail('Should be failure'),
-        success: (_) => fail('Should be failure'),
-        failure: (reason, _) => expect(reason, equals(PickupFailureReason.allowanceUsed)),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.allowanceUsed)),
       );
     });
 
@@ -83,8 +141,9 @@ void main() {
       cubit.state.when(
         idle: () => fail('Should be failure'),
         loading: () => fail('Should be failure'),
-        success: (_) => fail('Should be failure'),
-        failure: (reason, _) => expect(reason, equals(PickupFailureReason.noActiveSubscription)),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.noActiveSubscription)),
       );
     });
 
@@ -98,8 +157,9 @@ void main() {
       cubit.state.when(
         idle: () => fail('Should be failure'),
         loading: () => fail('Should be failure'),
-        success: (_) => fail('Should be failure'),
-        failure: (reason, _) => expect(reason, equals(PickupFailureReason.addressMissing)),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.addressMissing)),
       );
     });
 
@@ -113,8 +173,9 @@ void main() {
       cubit.state.when(
         idle: () => fail('Should be failure'),
         loading: () => fail('Should be failure'),
-        success: (_) => fail('Should be failure'),
-        failure: (reason, _) => expect(reason, equals(PickupFailureReason.planMisconfigured)),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.planMisconfigured)),
       );
     });
 
@@ -128,8 +189,9 @@ void main() {
       cubit.state.when(
         idle: () => fail('Should be failure'),
         loading: () => fail('Should be failure'),
-        success: (_) => fail('Should be failure'),
-        failure: (reason, _) => expect(reason, equals(PickupFailureReason.sessionExpired)),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.sessionExpired)),
       );
     });
 
@@ -143,8 +205,9 @@ void main() {
       cubit.state.when(
         idle: () => fail('Should be failure'),
         loading: () => fail('Should be failure'),
-        success: (_) => fail('Should be failure'),
-        failure: (reason, _) => expect(reason, equals(PickupFailureReason.alreadyPending)),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.alreadyPending)),
       );
     });
   });

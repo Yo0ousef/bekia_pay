@@ -6,6 +6,7 @@ abstract class DatabaseClient {
     Map<String, dynamic>? queryParams,
     String? orderBy,
     bool ascending = true,
+    int? limit,
   });
 
   Future<Map<String, dynamic>> insertData({

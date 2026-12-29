@@ -1,5 +1,6 @@
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_entity.dart';
 import 'package:bekia_pay/features/pickup/domain/repos/pickups_repo.dart';
+import 'package:bekia_pay/features/pickup/domain/use_cases/get_current_pickup_use_case.dart';
 import 'package:bekia_pay/features/pickup/domain/use_cases/request_pickup_use_case.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
 import 'package:bekia_pay/features/pickup/presentation/views/widgets/request_pickup_button.dart';
@@ -14,10 +15,19 @@ class _FakePickupsRepo implements PickupsRepo {
     userId: 'user_456',
     status: 'pending',
   );
+
+  @override
+  Future<PickupEntity?> getCurrentPickup() async => null;
 }
 
 class _TestPickupCubit extends PickupCubit {
-  _TestPickupCubit() : super(requestPickupUseCase: _testUseCase());
+  _TestPickupCubit()
+    : super(
+        requestPickupUseCase: _testUseCase(),
+        getCurrentPickupUseCase: GetCurrentPickupUseCase(
+          repository: _FakePickupsRepo(),
+        ),
+      );
 
   void setTestState(PickupState state) => emit(state);
 }
@@ -41,9 +51,7 @@ void main() {
         value: cubit,
         child: const MaterialApp(
           home: Scaffold(
-            body: Center(
-              child: RequestPickupButton(label: 'Request pickup'),
-            ),
+            body: Center(child: RequestPickupButton(label: 'Request pickup')),
           ),
         ),
       ),
@@ -61,17 +69,16 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testWidgets('success state shows the pickup confirmation', (tester) async {
+  testWidgets('pending state keeps the button available', (tester) async {
     await pumpButton(tester);
     cubit.setTestState(
-      const PickupState.success(
+      const PickupState.pending(
         PickupEntity(id: 'pickup_123', userId: 'user_456', status: 'pending'),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byType(SnackBar), findsOneWidget);
     final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
     expect(button.onPressed, isNotNull);
   });

@@ -5,6 +5,7 @@ import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/home/presentation/views/widgets/home_card.dart';
 import 'package:bekia_pay/features/home/presentation/views/widgets/points_card.dart';
 import 'package:bekia_pay/features/home/presentation/views/widgets/subscription_card.dart';
+import 'package:bekia_pay/features/pickup/presentation/views/widgets/pickup_card.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,8 @@ class HomeGrid extends StatelessWidget {
       padding: .symmetric(horizontal: 12.0),
       child: Column(
         children: [
+          const PickupCard(),
+          10.vGap,
           Row(
             mainAxisAlignment: .spaceBetween,
             children: [SubscriptionCard(), PointsCard()],

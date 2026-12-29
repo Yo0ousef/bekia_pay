@@ -56,13 +56,13 @@ extension PickupStatePatterns on PickupState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Idle value)?  idle,TResult Function( _Loading value)?  loading,TResult Function( _Success value)?  success,TResult Function( _Failure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Idle value)?  idle,TResult Function( _Loading value)?  loading,TResult Function( _Pending value)?  pending,TResult Function( _Failure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _Idle() when idle != null:
 return idle(_that);case _Loading() when loading != null:
-return loading(_that);case _Success() when success != null:
-return success(_that);case _Failure() when failure != null:
+return loading(_that);case _Pending() when pending != null:
+return pending(_that);case _Failure() when failure != null:
 return failure(_that);case _:
   return orElse();
 
@@ -81,13 +81,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Idle value)  idle,required TResult Function( _Loading value)  loading,required TResult Function( _Success value)  success,required TResult Function( _Failure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Idle value)  idle,required TResult Function( _Loading value)  loading,required TResult Function( _Pending value)  pending,required TResult Function( _Failure value)  failure,}){
 final _that = this;
 switch (_that) {
 case _Idle():
 return idle(_that);case _Loading():
-return loading(_that);case _Success():
-return success(_that);case _Failure():
+return loading(_that);case _Pending():
+return pending(_that);case _Failure():
 return failure(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -105,13 +105,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Idle value)?  idle,TResult? Function( _Loading value)?  loading,TResult? Function( _Success value)?  success,TResult? Function( _Failure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Idle value)?  idle,TResult? Function( _Loading value)?  loading,TResult? Function( _Pending value)?  pending,TResult? Function( _Failure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case _Idle() when idle != null:
 return idle(_that);case _Loading() when loading != null:
-return loading(_that);case _Success() when success != null:
-return success(_that);case _Failure() when failure != null:
+return loading(_that);case _Pending() when pending != null:
+return pending(_that);case _Failure() when failure != null:
 return failure(_that);case _:
   return null;
 
@@ -129,12 +129,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( PickupEntity pickup)?  success,TResult Function( PickupFailureReason reason,  String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( PickupEntity pickup)?  pending,TResult Function( PickupFailureReason reason,  String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Idle() when idle != null:
 return idle();case _Loading() when loading != null:
-return loading();case _Success() when success != null:
-return success(_that.pickup);case _Failure() when failure != null:
+return loading();case _Pending() when pending != null:
+return pending(_that.pickup);case _Failure() when failure != null:
 return failure(_that.reason,_that.message);case _:
   return orElse();
 
@@ -153,12 +153,12 @@ return failure(_that.reason,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( PickupEntity pickup)  success,required TResult Function( PickupFailureReason reason,  String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( PickupEntity pickup)  pending,required TResult Function( PickupFailureReason reason,  String message)  failure,}) {final _that = this;
 switch (_that) {
 case _Idle():
 return idle();case _Loading():
-return loading();case _Success():
-return success(_that.pickup);case _Failure():
+return loading();case _Pending():
+return pending(_that.pickup);case _Failure():
 return failure(_that.reason,_that.message);case _:
   throw StateError('Unexpected subclass');
 
@@ -176,12 +176,12 @@ return failure(_that.reason,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( PickupEntity pickup)?  success,TResult? Function( PickupFailureReason reason,  String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( PickupEntity pickup)?  pending,TResult? Function( PickupFailureReason reason,  String message)?  failure,}) {final _that = this;
 switch (_that) {
 case _Idle() when idle != null:
 return idle();case _Loading() when loading != null:
-return loading();case _Success() when success != null:
-return success(_that.pickup);case _Failure() when failure != null:
+return loading();case _Pending() when pending != null:
+return pending(_that.pickup);case _Failure() when failure != null:
 return failure(_that.reason,_that.message);case _:
   return null;
 
@@ -257,8 +257,8 @@ String toString() {
 /// @nodoc
 
 
-class _Success implements PickupState {
-  const _Success(this.pickup);
+class _Pending implements PickupState {
+  const _Pending(this.pickup);
   
 
  final  PickupEntity pickup;
@@ -267,13 +267,13 @@ class _Success implements PickupState {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SuccessCopyWith<_Success> get copyWith => __$SuccessCopyWithImpl<_Success>(this, _$identity);
+_$PendingCopyWith<_Pending> get copyWith => __$PendingCopyWithImpl<_Pending>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&(identical(other.pickup, pickup) || other.pickup == pickup));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Pending&&(identical(other.pickup, pickup) || other.pickup == pickup));
 }
 
 
@@ -284,15 +284,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'PickupState.success(pickup: $pickup)';
+    return 'PickupState.pending(pickup: $pickup)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$SuccessCopyWith<$Res> implements $PickupStateCopyWith<$Res> {
-  factory _$SuccessCopyWith(_Success value, $Res Function(_Success) _then) = __$SuccessCopyWithImpl;
+abstract mixin class _$PendingCopyWith<$Res> implements $PickupStateCopyWith<$Res> {
+  factory _$PendingCopyWith(_Pending value, $Res Function(_Pending) _then) = __$PendingCopyWithImpl;
 @useResult
 $Res call({
  PickupEntity pickup
@@ -303,17 +303,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$SuccessCopyWithImpl<$Res>
-    implements _$SuccessCopyWith<$Res> {
-  __$SuccessCopyWithImpl(this._self, this._then);
+class __$PendingCopyWithImpl<$Res>
+    implements _$PendingCopyWith<$Res> {
+  __$PendingCopyWithImpl(this._self, this._then);
 
-  final _Success _self;
-  final $Res Function(_Success) _then;
+  final _Pending _self;
+  final $Res Function(_Pending) _then;
 
 /// Create a copy of PickupState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? pickup = null,}) {
-  return _then(_Success(
+  return _then(_Pending(
 null == pickup ? _self.pickup : pickup // ignore: cast_nullable_to_non_nullable
 as PickupEntity,
   ));

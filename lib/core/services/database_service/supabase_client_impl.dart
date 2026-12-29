@@ -44,6 +44,7 @@ class SupabaseClientImpl implements DatabaseClient {
     Map<String, dynamic>? queryParams,
     String? orderBy,
     bool ascending = true,
+    int? limit,
   }) async {
     dynamic query = _supabaseClient.from(table).select(selectQuery);
     queryParams?.forEach((column, value) {
@@ -51,6 +52,9 @@ class SupabaseClientImpl implements DatabaseClient {
     });
     if (orderBy != null) {
       query = query.order(orderBy, ascending: ascending);
+    }
+    if (limit != null) {
+      query = query.limit(limit);
     }
     final response = await query;
     return List<Map<String, dynamic>>.from(response);

@@ -125,7 +125,14 @@ class CodegenLoader extends AssetLoader{
   "pickup_plan_misconfigured": "رصيد الاستلام الأسبوعي غير مهيأ بشكل صحيح في خطتك.",
   "pickup_session_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
   "pickup_already_pending": "لديك بالفعل طلب استلام قيد الانتظار.",
-  "pickup_could_not_request": "تعذر إرسال طلب الاستلام."
+  "pickup_could_not_request": "تعذر إرسال طلب الاستلام.",
+  "pickup": "الاستلام",
+  "request_a_pickup": "اطلب استلامًا",
+  "no_pending_pickup": "لا يوجد طلب استلام معلّق.",
+  "pending_pickup": "طلب استلام معلّق",
+  "status": "الحالة",
+  "requested_on": "تاريخ الطلب",
+  "points_awarded": "النقاط المكتسبة"
 };
 static const Map<String,dynamic> _en = {
   "welcome": "Welcome to",
@@ -238,7 +245,14 @@ static const Map<String,dynamic> _en = {
   "pickup_plan_misconfigured": "Weekly allowance is misconfigured on your plan.",
   "pickup_session_expired": "Session expired. Please sign in again.",
   "pickup_already_pending": "You already have a pending pickup request.",
-  "pickup_could_not_request": "Could not request pickup."
+  "pickup_could_not_request": "Could not request pickup.",
+  "pickup": "Pickup",
+  "request_a_pickup": "Request a pickup",
+  "no_pending_pickup": "There is no pending pickup.",
+  "pending_pickup": "Pending pickup",
+  "status": "Status",
+  "requested_on": "Requested on",
+  "points_awarded": "Points awarded"
 };
 static const Map<String, Map<String,dynamic>> mapLocales = {"ar": _ar, "en": _en};
 }

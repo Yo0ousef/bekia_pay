@@ -25,6 +25,7 @@ import 'package:bekia_pay/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:bekia_pay/features/orders/presentation/views/order_details_view.dart';
 import 'package:bekia_pay/features/orders/presentation/views/orders_view.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
+import 'package:bekia_pay/features/pickup/presentation/views/pickup_view.dart';
 import 'package:bekia_pay/features/shop/presentation/cubits/products_cubit.dart';
 import 'package:bekia_pay/features/shop/presentation/views/shop_view.dart';
 import 'package:bekia_pay/features/subscription/presentation/cubits/subscription_cubit.dart';
@@ -61,6 +62,10 @@ class AppRouter {
                 create: (_) => DependencyInjection.getIt<UserProfileCubit>(),
               ),
               BlocProvider(
+                create: (_) =>
+                    DependencyInjection.getIt<PickupCubit>()..loadCurrent(),
+              ),
+              BlocProvider(
                 create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
               ),
               BlocProvider(
@@ -85,10 +90,19 @@ class AppRouter {
                 create: (_) => DependencyInjection.getIt<SubscriptionCubit>(),
               ),
               BlocProvider(
-                create: (_) => DependencyInjection.getIt<PickupCubit>(),
+                create: (_) =>
+                    DependencyInjection.getIt<PickupCubit>()..loadCurrent(),
               ),
             ],
             child: const SubscriptionView(),
+          ),
+        );
+      case AppRoutes.pickup:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) =>
+                DependencyInjection.getIt<PickupCubit>()..loadCurrent(),
+            child: const PickupView(),
           ),
         );
       case AppRoutes.shop:

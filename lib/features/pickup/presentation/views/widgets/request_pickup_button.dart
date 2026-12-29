@@ -23,7 +23,20 @@ class RequestPickupButton extends StatelessWidget {
     final hasAddress = await ensureCustomerAddress(context);
     if (!hasAddress || !context.mounted) return;
 
-    await context.read<PickupCubit>().requestPickup();
+    final cubit = context.read<PickupCubit>();
+    await cubit.requestPickup();
+    if (!context.mounted) return;
+    final requestSucceeded = cubit.state.maybeWhen(
+      pending: (_) => true,
+      orElse: () => false,
+    );
+    if (requestSucceeded) {
+      showToastSnackBar(
+        context,
+        message: LocaleKeys.pickup_request_submitted.tr(),
+        isError: false,
+      );
+    }
   }
 
   String _getFailureMessage(PickupFailureReason reason, String rawMessage) {
@@ -54,13 +67,6 @@ class RequestPickupButton extends StatelessWidget {
     return BlocConsumer<PickupCubit, PickupState>(
       listener: (context, state) {
         state.whenOrNull(
-          success: (_) {
-            showToastSnackBar(
-              context,
-              message: LocaleKeys.pickup_request_submitted.tr(),
-              isError: false,
-            );
-          },
           failure: (reason, rawMessage) {
             final msg = _getFailureMessage(reason, rawMessage);
             showToastSnackBar(context, message: msg, isError: true);

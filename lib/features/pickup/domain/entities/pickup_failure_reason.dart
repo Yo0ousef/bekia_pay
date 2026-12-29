@@ -44,7 +44,8 @@ enum PickupFailureReason {
     if (str.contains('No active subscription')) {
       return PickupFailureReason.noActiveSubscription;
     }
-    if (str.contains('Add your delivery address') || str.contains('delivery address')) {
+    if (str.contains('Add your delivery address') ||
+        str.contains('delivery address')) {
       return PickupFailureReason.addressMissing;
     }
     if (str.contains('weekly allowance')) {

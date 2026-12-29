@@ -114,5 +114,12 @@ abstract class  LocaleKeys {
   static const pickup_session_expired = 'pickup_session_expired';
   static const pickup_already_pending = 'pickup_already_pending';
   static const pickup_could_not_request = 'pickup_could_not_request';
+  static const pickup = 'pickup';
+  static const request_a_pickup = 'request_a_pickup';
+  static const no_pending_pickup = 'no_pending_pickup';
+  static const pending_pickup = 'pending_pickup';
+  static const status = 'status';
+  static const requested_on = 'requested_on';
+  static const points_awarded = 'points_awarded';
 
 }
