@@ -56,6 +56,11 @@ import 'package:bekia_pay/features/orders/domain/use_cases/cancel_order_use_case
 import 'package:bekia_pay/features/orders/domain/use_cases/get_orders_use_case.dart';
 import 'package:bekia_pay/features/orders/domain/use_cases/place_order_use_case.dart';
 import 'package:bekia_pay/features/orders/presentation/cubit/orders_cubit.dart';
+import 'package:bekia_pay/features/pickup/data/data_sources/pickups_remote_data_source.dart';
+import 'package:bekia_pay/features/pickup/data/repos_impl/pickups_repo_impl.dart';
+import 'package:bekia_pay/features/pickup/domain/repos/pickups_repo.dart';
+import 'package:bekia_pay/features/pickup/domain/use_cases/request_pickup_use_case.dart';
+import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
 import 'package:bekia_pay/features/shop/data/data_sources/products_remote_data_source.dart';
 import 'package:bekia_pay/features/shop/data/repos_impl/products_repo_impl.dart';
 import 'package:bekia_pay/features/shop/domain/repos/products_repo.dart';
@@ -139,6 +144,11 @@ class DependencyInjection {
     getIt.registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(supabaseClient: Supabase.instance.client),
     );
+    getIt.registerLazySingleton<PickupsRemoteDataSource>(
+      () => PickupsRemoteDataSourceImpl(
+        supabaseClient: Supabase.instance.client,
+      ),
+    );
 
     // ==========================================
     // 3. REPOSITORIES (Milestone 3)
@@ -173,6 +183,9 @@ class DependencyInjection {
     );
     getIt.registerLazySingleton<AuthRepo>(
       () => AuthRepoImpl(getIt<AuthRemoteDataSource>()),
+    );
+    getIt.registerLazySingleton<PickupsRepo>(
+      () => PickupsRepoImpl(getIt<PickupsRemoteDataSource>()),
     );
 
     // ==========================================
@@ -241,6 +254,9 @@ class DependencyInjection {
     );
     getIt.registerLazySingleton<ClearCartUseCase>(
       () => ClearCartUseCase(getIt<CartRepo>()),
+    );
+    getIt.registerLazySingleton(
+      () => RequestPickupUseCase(repository: getIt<PickupsRepo>()),
     );
 
     // ==========================================
@@ -321,6 +337,9 @@ class DependencyInjection {
         getUserProfileUseCase: getIt<GetUserProfileUseCase>(),
         updateUserProfileUseCase: getIt<UpdateUserProfileUseCase>(),
       ),
+    );
+    getIt.registerFactory<PickupCubit>(
+      () => PickupCubit(requestPickupUseCase: getIt<RequestPickupUseCase>()),
     );
 
     // Repositories

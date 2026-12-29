@@ -359,4 +359,3 @@ as List<ProductEntity>,
 }
 
 // dart format on
-
