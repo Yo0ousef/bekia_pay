@@ -40,7 +40,7 @@ void main() {
       idle: () => expect(true, isTrue),
       loading: () => fail('Should be idle'),
       success: (_) => fail('Should be idle'),
-      failure: (_, __) => fail('Should be idle'),
+      failure: (_, _) => fail('Should be idle'),
     );
   });
 
@@ -53,7 +53,7 @@ void main() {
         expect(pickup.id, equals('pick_123'));
         expect(pickup.status, equals('pending'));
       },
-      failure: (_, __) => fail('Should be success'),
+      failure: (_, _) => fail('Should be success'),
     );
   });
 
