@@ -117,7 +117,7 @@
   "status": "الحالة",
   "requested_on": "تاريخ الطلب",
   "points_awarded": "النقاط المكتسبة",
-  "pickup_free_allowance_used": "لقد استنفذت رصيد الاستلام المجاني لهذا الشهر.",
+  "pickup_free_allowance_used": "لقد استنفذت رصيد الاستلام المجاني لهذا الأسبوع.",
   "basic": "الأساسية",
   "free_tier": "خطة مجانية"
 }

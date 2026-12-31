@@ -117,7 +117,7 @@
   "status": "Status",
   "requested_on": "Requested on",
   "points_awarded": "Points awarded",
-  "pickup_free_allowance_used": "You have already used your free pickup for this month.",
+  "pickup_free_allowance_used": "You have already used your free pickup for this week.",
   "basic": "Basic",
   "free_tier": "Free plan"
 }
