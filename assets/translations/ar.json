@@ -116,5 +116,8 @@
   "pending_pickup": "طلب استلام معلّق",
   "status": "الحالة",
   "requested_on": "تاريخ الطلب",
-  "points_awarded": "النقاط المكتسبة"
+  "points_awarded": "النقاط المكتسبة",
+  "pickup_free_allowance_used": "لقد استنفذت رصيد الاستلام المجاني لهذا الشهر.",
+  "basic": "الأساسية",
+  "free_tier": "خطة مجانية"
 }

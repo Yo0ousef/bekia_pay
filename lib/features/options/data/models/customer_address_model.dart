@@ -3,8 +3,9 @@ import 'package:bekia_pay/features/options/domain/entities/customer_address_enti
 
 class CustomerAddressModel {
   final String phone;
-  final String governorate;
-  final String city;
+  final String? serviceAreaId;
+  final String? governorate;
+  final String? city;
   final String street;
   final String houseNumber;
   final String floor;
@@ -12,8 +13,9 @@ class CustomerAddressModel {
 
   const CustomerAddressModel({
     required this.phone,
-    required this.governorate,
-    required this.city,
+    this.serviceAreaId,
+    this.governorate,
+    this.city,
     required this.street,
     required this.houseNumber,
     required this.floor,
@@ -24,11 +26,15 @@ class CustomerAddressModel {
     const contextName = 'customer_addresses';
     return CustomerAddressModel(
       phone: json.parseRequiredString('phone', contextName: contextName),
-      governorate: json.parseRequiredString(
+      serviceAreaId: json.parseOptionalString(
+        'service_area_id',
+        contextName: contextName,
+      ),
+      governorate: json.parseOptionalString(
         'governorate',
         contextName: contextName,
       ),
-      city: json.parseRequiredString('city', contextName: contextName),
+      city: json.parseOptionalString('city', contextName: contextName),
       street: json.parseRequiredString('street', contextName: contextName),
       houseNumber: json.parseRequiredString(
         'house_number',
@@ -45,6 +51,7 @@ class CustomerAddressModel {
   factory CustomerAddressModel.fromEntity(CustomerAddressEntity address) =>
       CustomerAddressModel(
         phone: address.phone,
+        serviceAreaId: address.serviceAreaId,
         governorate: address.governorate,
         city: address.city,
         street: address.street,
@@ -55,6 +62,7 @@ class CustomerAddressModel {
 
   CustomerAddressEntity toEntity() => CustomerAddressEntity(
     phone: phone,
+    serviceAreaId: serviceAreaId,
     governorate: governorate,
     city: city,
     street: street,
@@ -65,9 +73,8 @@ class CustomerAddressModel {
 
   Map<String, dynamic> toJson({required String userId}) => {
     'user_id': userId,
+    if (serviceAreaId != null) 'service_area_id': serviceAreaId,
     'phone': phone,
-    'governorate': governorate,
-    'city': city,
     'street': street,
     'house_number': houseNumber,
     'floor': floor,

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum PickupFailureReason {
   allowanceUsed,
+  freeAllowanceUsed,
   noActiveSubscription,
   addressMissing,
   planMisconfigured,
@@ -13,6 +14,8 @@ enum PickupFailureReason {
 
   String get localizedMessage => switch (this) {
     PickupFailureReason.allowanceUsed => LocaleKeys.pickup_allowance_used.tr(),
+    PickupFailureReason.freeAllowanceUsed =>
+      LocaleKeys.pickup_free_allowance_used.tr(),
     PickupFailureReason.noActiveSubscription =>
       LocaleKeys.pickup_no_active_subscription.tr(),
     PickupFailureReason.addressMissing =>
@@ -27,45 +30,34 @@ enum PickupFailureReason {
   };
 
   static PickupFailureReason fromException(Object error) {
-    if (error is PostgrestException) {
-      final code = error.code;
-      final message = error.message;
+    final message = error is PostgrestException ? error.message : error.toString();
+    final code = error is PostgrestException ? error.code : null;
 
-      if (code == '23514') {
-        return PickupFailureReason.allowanceUsed;
-      }
-      if (code == '28000') {
-        return PickupFailureReason.sessionExpired;
-      }
-      if (code == '23505') {
-        return PickupFailureReason.alreadyPending;
-      }
-      if (code == '22023') {
-        if (message.contains('No active subscription')) {
-          return PickupFailureReason.noActiveSubscription;
-        }
-        if (message.contains('Add your delivery address') ||
-            message.contains('delivery address')) {
-          return PickupFailureReason.addressMissing;
-        }
-        if (message.contains('weekly allowance')) {
-          return PickupFailureReason.planMisconfigured;
-        }
-      }
+    if (message.contains('Free pickup')) {
+      return PickupFailureReason.freeAllowanceUsed;
+    }
+    if (message.contains('Weekly allowance')) {
+      return PickupFailureReason.allowanceUsed;
     }
 
-    final str = error.toString();
-    if (str.contains('23514')) return PickupFailureReason.allowanceUsed;
-    if (str.contains('28000')) return PickupFailureReason.sessionExpired;
-    if (str.contains('23505')) return PickupFailureReason.alreadyPending;
-    if (str.contains('No active subscription')) {
+    if (code == '23514' || error.toString().contains('23514')) {
+      return PickupFailureReason.allowanceUsed;
+    }
+    if (code == '28000' || error.toString().contains('28000')) {
+      return PickupFailureReason.sessionExpired;
+    }
+    if (code == '23505' || error.toString().contains('23505')) {
+      return PickupFailureReason.alreadyPending;
+    }
+
+    if (message.contains('No active subscription')) {
       return PickupFailureReason.noActiveSubscription;
     }
-    if (str.contains('Add your delivery address') ||
-        str.contains('delivery address')) {
+    if (message.contains('Add your delivery address') ||
+        message.contains('delivery address')) {
       return PickupFailureReason.addressMissing;
     }
-    if (str.contains('weekly allowance')) {
+    if (message.contains('weekly allowance')) {
       return PickupFailureReason.planMisconfigured;
     }
 

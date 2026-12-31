@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/auth/domain/errors/auth_failure.dart';
 import 'package:bekia_pay/features/options/domain/entities/customer_address_entity.dart';
+import 'package:bekia_pay/features/options/domain/entities/service_area_entity.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/get_customer_address_use_case.dart';
+import 'package:bekia_pay/features/options/domain/use_cases/get_service_areas_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/save_customer_address_use_case.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,35 +35,73 @@ class CustomerAddressState {
     : this._(CustomerAddressStatus.failure, message: message);
 }
 
-/// Loads the customer's phone + address, then writes them back.
+/// Loads active service areas and customer's phone + address, then writes them back.
 class CustomerAddressCubit extends Cubit<CustomerAddressState> {
   CustomerAddressCubit({
-    required this._getAddress,
-    required this._saveAddress,
-  }) : super(const CustomerAddressState.loading()) {
+    required GetCustomerAddressUseCase getAddress,
+    required SaveCustomerAddressUseCase saveAddress,
+    required GetServiceAreasUseCase getServiceAreas,
+  }) : _getAddress = getAddress,
+       _saveAddress = saveAddress,
+       _getServiceAreas = getServiceAreas,
+       super(const CustomerAddressState.loading()) {
     _load();
   }
 
   final GetCustomerAddressUseCase _getAddress;
   final SaveCustomerAddressUseCase _saveAddress;
+  final GetServiceAreasUseCase _getServiceAreas;
 
   final formKey = GlobalKey<FormState>();
-  final governorateController = TextEditingController();
-  final cityController = TextEditingController();
   final streetController = TextEditingController();
   final houseNumberController = TextEditingController();
   final floorController = TextEditingController();
   final apartmentNumberController = TextEditingController();
 
+  List<ServiceAreaEntity> serviceAreas = [];
+  String? selectedGovernorate;
+  String? selectedServiceAreaId;
   String _phone = '';
+
+  List<String> get availableGovernorates =>
+      serviceAreas.map((a) => a.governorate).toSet().toList();
+
+  List<ServiceAreaEntity> get availableAreasForGovernorate {
+    if (selectedGovernorate == null) return const [];
+    return serviceAreas
+        .where((a) => a.governorate == selectedGovernorate)
+        .toList();
+  }
 
   Future<void> _load() async {
     try {
+      final areas = await _getServiceAreas();
+      serviceAreas = areas;
+
       final address = await _getAddress();
       if (address != null) {
         _phone = address.phone;
-        governorateController.text = address.governorate;
-        cityController.text = address.city;
+        selectedServiceAreaId = address.serviceAreaId;
+
+        if (selectedServiceAreaId != null) {
+          final matchedArea = serviceAreas.firstWhere(
+            (a) => a.id == selectedServiceAreaId,
+            orElse: () => const ServiceAreaEntity(
+              id: '',
+              governorate: '',
+              area: '',
+              isActive: false,
+            ),
+          );
+          if (matchedArea.id.isNotEmpty) {
+            selectedGovernorate = matchedArea.governorate;
+          }
+        }
+
+        if (selectedGovernorate == null && address.governorate != null) {
+          selectedGovernorate = address.governorate;
+        }
+
         streetController.text = address.street;
         houseNumberController.text = address.houseNumber;
         floorController.text = address.floor;
@@ -83,10 +123,26 @@ class CustomerAddressCubit extends Cubit<CustomerAddressState> {
     }
   }
 
+  void onGovernorateChanged(String? governorate) {
+    selectedGovernorate = governorate;
+    selectedServiceAreaId = null;
+    emit(CustomerAddressState.ready(_phone));
+  }
+
+  void onAreaChanged(String? serviceAreaId) {
+    selectedServiceAreaId = serviceAreaId;
+    emit(CustomerAddressState.ready(_phone));
+  }
+
   void onPhoneNumberChanged(String value) => _phone = value;
 
   Future<bool> save() async {
     if (!(formKey.currentState?.validate() ?? false)) return false;
+
+    if (selectedServiceAreaId == null || selectedServiceAreaId!.isEmpty) {
+      emit(CustomerAddressState.failure(LocaleKeys.required.tr()));
+      return false;
+    }
 
     final apartment = apartmentNumberController.text.trim();
     emit(const CustomerAddressState.saving());
@@ -94,8 +150,7 @@ class CustomerAddressCubit extends Cubit<CustomerAddressState> {
       await _saveAddress(
         CustomerAddressEntity(
           phone: _phone.trim(),
-          governorate: governorateController.text.trim(),
-          city: cityController.text.trim(),
+          serviceAreaId: selectedServiceAreaId,
           street: streetController.text.trim(),
           houseNumber: houseNumberController.text.trim(),
           floor: floorController.text.trim(),
@@ -111,7 +166,6 @@ class CustomerAddressCubit extends Cubit<CustomerAddressState> {
         emit(CustomerAddressState.failure(LocaleKeys.request_timed_out.tr()));
       }
     } catch (error) {
-      // 23505 on customer_addresses_phone_key: another account has this number.
       final message = error.toString().contains('23505')
           ? LocaleKeys.phone_already_used.tr()
           : LocaleKeys.something_went_wrong.tr();
@@ -123,8 +177,6 @@ class CustomerAddressCubit extends Cubit<CustomerAddressState> {
   @override
   Future<void> close() {
     for (final controller in [
-      governorateController,
-      cityController,
       streetController,
       houseNumberController,
       floorController,

@@ -5,6 +5,7 @@ import 'package:bekia_pay/core/utils/constants/app_constants.dart';
 import 'package:bekia_pay/core/utils/extensions/context_extensions.dart';
 import 'package:bekia_pay/core/utils/extensions/widget_extensions.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
+import 'package:bekia_pay/features/subscription/domain/entities/subscription_plan_entity.dart';
 import 'package:bekia_pay/features/subscription/presentation/cubits/subscription_cubit.dart';
 import 'package:bekia_pay/features/subscription/presentation/views/widgets/subscription_plan_card.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -29,6 +30,10 @@ class SubscriptionView extends StatelessWidget {
           return state.when(
             loading: () => AppConstants.loading.center,
             success: (plans, activePlanId) {
+              final displayPlans = activePlanId == null
+                  ? [SubscriptionPlanEntity.basicPlan, ...plans]
+                  : plans;
+
               return SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,12 +50,12 @@ class SubscriptionView extends StatelessWidget {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.all(30),
-                        itemCount: plans.length,
+                        itemCount: displayPlans.length,
                         separatorBuilder: (context, index) =>
                             const SizedBox(width: 20),
                         itemBuilder: (context, index) {
                           return SubscriptionPlanCard(
-                            plan: plans[index],
+                            plan: displayPlans[index],
                             color: AppColors.primaryLightColor,
                           );
                         },

@@ -1,3 +1,4 @@
+import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/app/theming/theming_typography.dart';
 import 'package:bekia_pay/core/shared/logic/validators.dart';
 import 'package:bekia_pay/core/shared/widgets/custom_button.dart';
@@ -38,6 +39,8 @@ class CustomerAddressSheet extends StatelessWidget {
           );
         }
         final isSaving = state.status == CustomerAddressStatus.saving;
+        final theme = Theme.of(context);
+
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.viewInsetsOf(context).bottom,
@@ -69,18 +72,52 @@ class CustomerAddressSheet extends StatelessWidget {
                         labelStyle: ThemingTypography.styleRegular20(context),
                       ),
                       10.vGap,
-                      CustomTextFormField(
-                        labelText: LocaleKeys.governorate.tr(),
-                        controller: cubit.governorateController,
-                        keyboardType: TextInputType.text,
-                        validator: Validators.emptyValidate,
+                      DropdownButtonFormField<String>(
+                        style: ThemingTypography.styleRegular20(context)
+                            .copyWith(color: AppColors.blackColor),
+                        initialValue: cubit.selectedGovernorate,
+                        decoration: InputDecoration(
+                          labelText: LocaleKeys.governorate.tr(),
+                          labelStyle: ThemingTypography.styleRegular20(context),
+                          fillColor: theme.scaffoldBackgroundColor,
+                          filled: true,
+                        ),
+                        items: cubit.availableGovernorates.map((gov) {
+                          return DropdownMenuItem<String>(
+                            value: gov,
+                            child: Text(gov),
+                          );
+                        }).toList(),
+                        dropdownColor: theme.scaffoldBackgroundColor,
+                        onChanged: cubit.onGovernorateChanged,
+                        validator: (val) => val == null || val.isEmpty
+                            ? LocaleKeys.required.tr()
+                            : null,
                       ),
                       10.vGap,
-                      CustomTextFormField(
-                        labelText: LocaleKeys.city.tr(),
-                        controller: cubit.cityController,
-                        keyboardType: TextInputType.text,
-                        validator: Validators.emptyValidate,
+                      DropdownButtonFormField<String>(
+                        initialValue: cubit.selectedServiceAreaId,
+                        style: ThemingTypography.styleRegular20(context)
+                            .copyWith(color: AppColors.blackColor),
+                        decoration: InputDecoration(
+                          labelText: LocaleKeys.city.tr(),
+                          labelStyle: ThemingTypography.styleRegular20(context),
+                          fillColor: theme.scaffoldBackgroundColor,
+                          filled: true,
+                        ),
+                        items: cubit.availableAreasForGovernorate.map((area) {
+                          return DropdownMenuItem<String>(
+                            value: area.id,
+                            child: Text(area.area),
+                          );
+                        }).toList(),
+                        onChanged: cubit.selectedGovernorate == null
+                            ? null
+                            : cubit.onAreaChanged,
+                        dropdownColor: theme.scaffoldBackgroundColor,
+                        validator: (val) => val == null || val.isEmpty
+                            ? LocaleKeys.required.tr()
+                            : null,
                       ),
                       10.vGap,
                       CustomTextFormField(
@@ -108,7 +145,6 @@ class CustomerAddressSheet extends StatelessWidget {
                         labelText: LocaleKeys.apartment_number.tr(),
                         controller: cubit.apartmentNumberController,
                         keyboardType: TextInputType.number,
-                        // Optional: a house has no apartment number.
                         validator: (_) => null,
                       ),
                     ],

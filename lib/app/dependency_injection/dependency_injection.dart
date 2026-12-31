@@ -9,6 +9,7 @@ import 'package:bekia_pay/features/auth/data/data_sources/auth_remote_data_sourc
 import 'package:bekia_pay/features/auth/data/repos_impl/auth_repo_impl.dart';
 import 'package:bekia_pay/features/auth/domain/repos/auth_repo.dart';
 import 'package:bekia_pay/features/auth/domain/use_cases/sign_in_with_google_use_case.dart';
+import 'package:bekia_pay/features/auth/presentation/cubits/google_sign_in_cubit.dart';
 import 'package:bekia_pay/features/cart/data/data_sources/cart_local_data_source.dart';
 import 'package:bekia_pay/features/cart/data/repos_impl/cart_repo_impl.dart';
 import 'package:bekia_pay/features/cart/domain/repos/cart_repo.dart';
@@ -38,10 +39,13 @@ import 'package:bekia_pay/features/materials/domain/use_cases/get_materials_use_
 import 'package:bekia_pay/features/materials/presentation/cubits/materials_cubit.dart';
 import 'package:bekia_pay/features/on_boarding/presentation/cubits/boarding_cubit.dart';
 import 'package:bekia_pay/features/options/data/data_sources/options_remote_data_source.dart';
+import 'package:bekia_pay/features/options/data/data_sources/service_areas_remote_data_source.dart';
 import 'package:bekia_pay/features/options/data/repos_impl/options_repo_impl.dart';
+import 'package:bekia_pay/features/options/data/repos_impl/service_areas_repo_impl.dart';
 import 'package:bekia_pay/features/options/domain/repos/options_repo.dart';
-import 'package:bekia_pay/features/auth/presentation/cubits/google_sign_in_cubit.dart';
+import 'package:bekia_pay/features/options/domain/repos/service_areas_repo.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/get_customer_address_use_case.dart';
+import 'package:bekia_pay/features/options/domain/use_cases/get_service_areas_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/get_user_profile_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/save_customer_address_use_case.dart';
 import 'package:bekia_pay/features/options/domain/use_cases/sign_out_use_case.dart';
@@ -151,6 +155,11 @@ class DependencyInjection {
         databaseClient: getIt<DatabaseClient>(),
       ),
     );
+    getIt.registerLazySingleton<ServiceAreasRemoteDataSource>(
+      () => ServiceAreasRemoteDataSourceImpl(
+        databaseClient: getIt<DatabaseClient>(),
+      ),
+    );
 
     // ==========================================
     // 3. REPOSITORIES (Milestone 3)
@@ -188,6 +197,9 @@ class DependencyInjection {
     );
     getIt.registerLazySingleton<PickupsRepo>(
       () => PickupsRepoImpl(getIt<PickupsRemoteDataSource>()),
+    );
+    getIt.registerLazySingleton<ServiceAreasRepo>(
+      () => ServiceAreasRepoImpl(getIt<ServiceAreasRemoteDataSource>()),
     );
 
     // ==========================================
@@ -242,6 +254,9 @@ class DependencyInjection {
     getIt.registerLazySingleton<SaveCustomerAddressUseCase>(
       () => SaveCustomerAddressUseCase(getIt<OptionsRepo>()),
     );
+    getIt.registerLazySingleton<GetServiceAreasUseCase>(
+      () => GetServiceAreasUseCase(repository: getIt<ServiceAreasRepo>()),
+    );
     getIt.registerLazySingleton<SignOutUseCase>(
       () => SignOutUseCase(getIt<OptionsRepo>()),
     );
@@ -289,6 +304,7 @@ class DependencyInjection {
       () => CustomerAddressCubit(
         getAddress: getIt<GetCustomerAddressUseCase>(),
         saveAddress: getIt<SaveCustomerAddressUseCase>(),
+        getServiceAreas: getIt<GetServiceAreasUseCase>(),
       ),
     );
     getIt.registerFactory<OffersCubit>(

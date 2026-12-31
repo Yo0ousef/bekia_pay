@@ -115,9 +115,25 @@ void main() {
   });
 
   group('PickupFailureReason exception mapping', () {
-    test('maps 23514 to allowanceUsed', () async {
+    test('maps 23514 Free pickup used to freeAllowanceUsed', () async {
       fakeRepo.errorToThrow = const PostgrestException(
-        message: 'Check constraint violation',
+        message: 'Free pickup used for this month',
+        code: '23514',
+      );
+      await cubit.requestPickup();
+
+      cubit.state.when(
+        idle: () => fail('Should be failure'),
+        loading: () => fail('Should be failure'),
+        pending: (_) => fail('Should be failure'),
+        failure: (reason, _) =>
+            expect(reason, equals(PickupFailureReason.freeAllowanceUsed)),
+      );
+    });
+
+    test('maps 23514 Weekly allowance used to allowanceUsed', () async {
+      fakeRepo.errorToThrow = const PostgrestException(
+        message: 'Weekly allowance used for this week',
         code: '23514',
       );
       await cubit.requestPickup();

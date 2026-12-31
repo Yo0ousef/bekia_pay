@@ -1,7 +1,8 @@
 class CustomerAddressEntity {
   final String phone;
-  final String governorate;
-  final String city;
+  final String? serviceAreaId;
+  final String? governorate;
+  final String? city;
   final String street;
   final String houseNumber;
   final String floor;
@@ -9,8 +10,9 @@ class CustomerAddressEntity {
 
   const CustomerAddressEntity({
     required this.phone,
-    required this.governorate,
-    required this.city,
+    this.serviceAreaId,
+    this.governorate,
+    this.city,
     required this.street,
     required this.houseNumber,
     required this.floor,
@@ -22,8 +24,7 @@ class CustomerAddressEntity {
   bool get isComplete {
     bool filled(String? value) => value != null && value.trim().isNotEmpty;
     return filled(phone) &&
-        filled(governorate) &&
-        filled(city) &&
+        filled(serviceAreaId) &&
         filled(street) &&
         filled(houseNumber) &&
         filled(floor);

@@ -121,5 +121,8 @@ abstract class  LocaleKeys {
   static const status = 'status';
   static const requested_on = 'requested_on';
   static const points_awarded = 'points_awarded';
+  static const pickup_free_allowance_used = 'pickup_free_allowance_used';
+  static const basic = 'basic';
+  static const free_tier = 'free_tier';
 
 }

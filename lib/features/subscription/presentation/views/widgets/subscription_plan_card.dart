@@ -35,14 +35,18 @@ class SubscriptionPlanCard extends StatelessWidget {
     final cubit = context.watch<SubscriptionCubit>();
     final state = cubit.state;
     final currentSubscription = cubit.currentSubscription;
+    final bool isBasic = plan.id == 'basic';
     final bool doesUserHaveAPlan = currentSubscription != null;
     final bool isActive = state.maybeWhen(
       success: (subscriptions, activeSubscriptionId) =>
-          activeSubscriptionId == plan.id &&
-          currentSubscription?.status == 'active',
+          isBasic
+              ? activeSubscriptionId == null
+              : activeSubscriptionId == plan.id &&
+                currentSubscription?.status == 'active',
       orElse: () => false,
     );
     final bool isPendingRequest =
+        !isBasic &&
         currentSubscription?.planId == plan.id &&
         currentSubscription?.status == 'pending';
     final remainingDays = currentSubscription?.expiresAt
@@ -117,7 +121,7 @@ class SubscriptionPlanCard extends StatelessWidget {
                 style: ThemingTypography.styleRegular14(context),
               ),
             ),
-          if (isActive)
+          if (isActive && !isBasic)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
@@ -135,7 +139,9 @@ class SubscriptionPlanCard extends StatelessWidget {
           ),
           8.vGap,
           Text(
-            "${plan.price}\$ /${LocaleKeys.month.tr()}",
+            isBasic
+                ? (isAr ? 'مجاناً' : 'Free')
+                : "${plan.price}\$ /${LocaleKeys.month.tr()}",
             style: ThemingTypography.styleBold24(context)
                 .copyWith(fontSize: 32, color: AppColors.blackColor),
           ),
