@@ -38,13 +38,10 @@ class CustomerAddressState {
 /// Loads active service areas and customer's phone + address, then writes them back.
 class CustomerAddressCubit extends Cubit<CustomerAddressState> {
   CustomerAddressCubit({
-    required GetCustomerAddressUseCase getAddress,
-    required SaveCustomerAddressUseCase saveAddress,
-    required GetServiceAreasUseCase getServiceAreas,
-  }) : _getAddress = getAddress,
-       _saveAddress = saveAddress,
-       _getServiceAreas = getServiceAreas,
-       super(const CustomerAddressState.loading()) {
+    required this._getAddress,
+    required this._saveAddress,
+    required this._getServiceAreas,
+  }) : super(const CustomerAddressState.loading()) {
     _load();
   }
 
