@@ -1,6 +1,4 @@
-import 'package:bekia_pay/core/shared/data/repos/points_repo.dart';
-import 'package:bekia_pay/core/shared/logic/api_result.dart';
-import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cubit.dart';
+import 'package:bekia_pay/core/utils/translations/codegen_loader.g.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_entity.dart';
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_failure_reason.dart';
@@ -16,6 +14,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakePickupsRepo implements PickupsRepo {
   PickupEntity? currentPickup;
@@ -37,15 +36,6 @@ class _FakePickupsRepo implements PickupsRepo {
     if (historyErrorToThrow != null) throw historyErrorToThrow!;
     return history;
   }
-}
-
-class _FakePointsRepo implements PointsRepo {
-  @override
-  Future<ApiResult<num>> getPoints() async => const ApiResult.success(100);
-}
-
-class _TestPointsCubit extends PointsCubit {
-  _TestPointsCubit() : super(_FakePointsRepo());
 }
 
 const _pickup = PickupEntity(
@@ -78,33 +68,51 @@ class _TestPickupHistoryCubit extends PickupHistoryCubit {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _FakePickupsRepo repo;
   late _TestPickupCubit cubit;
   late _TestPickupHistoryCubit historyCubit;
-  late _TestPointsCubit pointsCubit;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
 
   setUp(() {
     repo = _FakePickupsRepo();
     cubit = _TestPickupCubit(repo);
     historyCubit = _TestPickupHistoryCubit(repo);
-    pointsCubit = _TestPointsCubit();
   });
 
   tearDown(() async {
     await cubit.close();
     await historyCubit.close();
-    await pointsCubit.close();
   });
 
   Future<void> pumpView(WidgetTester tester) async {
     await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<PickupCubit>.value(value: cubit),
-          BlocProvider<PickupHistoryCubit>.value(value: historyCubit),
-          BlocProvider<PointsCubit>.value(value: pointsCubit),
-        ],
-        child: const MaterialApp(home: PickupView()),
+      EasyLocalization(
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        path: 'assets/translations',
+        assetLoader: const CodegenLoader(),
+        fallbackLocale: const Locale('en'),
+        startLocale: const Locale('en'),
+        saveLocale: false,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<PickupCubit>.value(value: cubit),
+            BlocProvider<PickupHistoryCubit>.value(value: historyCubit),
+          ],
+          child: Builder(
+            builder: (context) => MaterialApp(
+              locale: context.locale,
+              supportedLocales: context.supportedLocales,
+              localizationsDelegates: context.localizationDelegates,
+              home: const PickupView(),
+            ),
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -150,7 +158,9 @@ void main() {
     expect(find.textContaining('internal database details'), findsNothing);
   });
 
-  testWidgets('shows empty history message when history is empty', (tester) async {
+  testWidgets('shows empty history message when history is empty', (
+    tester,
+  ) async {
     repo.history = [];
     historyCubit.fetchHistory();
     await pumpView(tester);
