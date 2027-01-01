@@ -1,10 +1,15 @@
+import 'package:bekia_pay/core/shared/data/repos/points_repo.dart';
+import 'package:bekia_pay/core/shared/logic/api_result.dart';
+import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cubit.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_entity.dart';
 import 'package:bekia_pay/features/pickup/domain/entities/pickup_failure_reason.dart';
 import 'package:bekia_pay/features/pickup/domain/repos/pickups_repo.dart';
 import 'package:bekia_pay/features/pickup/domain/use_cases/get_current_pickup_use_case.dart';
+import 'package:bekia_pay/features/pickup/domain/use_cases/get_pickup_history_use_case.dart';
 import 'package:bekia_pay/features/pickup/domain/use_cases/request_pickup_use_case.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
+import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_history_cubit.dart';
 import 'package:bekia_pay/features/pickup/presentation/views/pickup_view.dart';
 import 'package:bekia_pay/features/pickup/presentation/views/widgets/request_pickup_button.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,16 +19,33 @@ import 'package:material_ui/material_ui.dart';
 
 class _FakePickupsRepo implements PickupsRepo {
   PickupEntity? currentPickup;
-  Object? errorToThrow;
+  List<PickupEntity> history = [];
+  Object? currentErrorToThrow;
+  Object? historyErrorToThrow;
 
   @override
   Future<PickupEntity> requestPickup() async => _pickup;
 
   @override
   Future<PickupEntity?> getCurrentPickup() async {
-    if (errorToThrow != null) throw errorToThrow!;
+    if (currentErrorToThrow != null) throw currentErrorToThrow!;
     return currentPickup;
   }
+
+  @override
+  Future<List<PickupEntity>> getPickupHistory() async {
+    if (historyErrorToThrow != null) throw historyErrorToThrow!;
+    return history;
+  }
+}
+
+class _FakePointsRepo implements PointsRepo {
+  @override
+  Future<ApiResult<num>> getPoints() async => const ApiResult.success(100);
+}
+
+class _TestPointsCubit extends PointsCubit {
+  _TestPointsCubit() : super(_FakePointsRepo());
 }
 
 const _pickup = PickupEntity(
@@ -44,16 +66,44 @@ class _TestPickupCubit extends PickupCubit {
   final _FakePickupsRepo repository;
 }
 
-void main() {
-  late _TestPickupCubit cubit;
+class _TestPickupHistoryCubit extends PickupHistoryCubit {
+  _TestPickupHistoryCubit(this.repository)
+    : super(
+        getPickupHistoryUseCase: GetPickupHistoryUseCase(
+          repository: repository,
+        ),
+      );
 
-  setUp(() => cubit = _TestPickupCubit(_FakePickupsRepo()));
-  tearDown(() async => cubit.close());
+  final _FakePickupsRepo repository;
+}
+
+void main() {
+  late _FakePickupsRepo repo;
+  late _TestPickupCubit cubit;
+  late _TestPickupHistoryCubit historyCubit;
+  late _TestPointsCubit pointsCubit;
+
+  setUp(() {
+    repo = _FakePickupsRepo();
+    cubit = _TestPickupCubit(repo);
+    historyCubit = _TestPickupHistoryCubit(repo);
+    pointsCubit = _TestPointsCubit();
+  });
+
+  tearDown(() async {
+    await cubit.close();
+    await historyCubit.close();
+    await pointsCubit.close();
+  });
 
   Future<void> pumpView(WidgetTester tester) async {
     await tester.pumpWidget(
-      BlocProvider<PickupCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<PickupCubit>.value(value: cubit),
+          BlocProvider<PickupHistoryCubit>.value(value: historyCubit),
+          BlocProvider<PointsCubit>.value(value: pointsCubit),
+        ],
         child: const MaterialApp(home: PickupView()),
       ),
     );
@@ -70,7 +120,7 @@ void main() {
   testWidgets('pending state shows its status and requested date label', (
     tester,
   ) async {
-    cubit.repository.currentPickup = PickupEntity(
+    repo.currentPickup = PickupEntity(
       id: 'pickup-1',
       userId: 'user-1',
       status: 'pending',
@@ -90,7 +140,7 @@ void main() {
   testWidgets('failure state shows a friendly message instead of raw error', (
     tester,
   ) async {
-    cubit.repository.errorToThrow = StateError('internal database details');
+    repo.currentErrorToThrow = StateError('internal database details');
     await pumpView(tester);
 
     expect(
@@ -98,5 +148,40 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('internal database details'), findsNothing);
+  });
+
+  testWidgets('shows empty history message when history is empty', (tester) async {
+    repo.history = [];
+    historyCubit.fetchHistory();
+    await pumpView(tester);
+
+    expect(find.text(LocaleKeys.no_pickup_history.tr()), findsOneWidget);
+  });
+
+  testWidgets('shows history rows with status and points when history exists', (
+    tester,
+  ) async {
+    repo.history = [
+      PickupEntity(
+        id: 'h1',
+        userId: 'user-1',
+        status: 'completed',
+        requestedAt: DateTime.utc(2026, 12, 20),
+        completedAt: DateTime.utc(2026, 12, 21),
+        pointsAwarded: 50,
+      ),
+      PickupEntity(
+        id: 'h2',
+        userId: 'user-1',
+        status: 'cancelled',
+        requestedAt: DateTime.utc(2026, 12, 10),
+      ),
+    ];
+    historyCubit.fetchHistory();
+    await pumpView(tester);
+
+    expect(find.text(LocaleKeys.completed.tr()), findsOneWidget);
+    expect(find.text(LocaleKeys.cancelled.tr()), findsOneWidget);
+    expect(find.text('+50${LocaleKeys.points.tr()}'), findsOneWidget);
   });
 }

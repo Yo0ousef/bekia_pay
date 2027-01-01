@@ -30,6 +30,12 @@ class FakePickupsRepo implements PickupsRepo {
     if (errorToThrow != null) throw errorToThrow!;
     return currentPickupToReturn;
   }
+
+  @override
+  Future<List<PickupEntity>> getPickupHistory() {
+    // TODO: implement getPickupHistory
+    throw UnimplementedError();
+  }
 }
 
 void main() {

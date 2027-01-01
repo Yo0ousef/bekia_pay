@@ -16,6 +16,9 @@ class _FakePickupsRepo implements PickupsRepo {
 
   @override
   Future<PickupEntity?> getCurrentPickup() async => null;
+
+  @override
+  Future<List<PickupEntity>> getPickupHistory() async => [];
 }
 
 const _pickup = PickupEntity(

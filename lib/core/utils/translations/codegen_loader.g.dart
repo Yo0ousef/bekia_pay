@@ -132,7 +132,15 @@ class CodegenLoader extends AssetLoader{
   "pending_pickup": "طلب استلام معلّق",
   "status": "الحالة",
   "requested_on": "تاريخ الطلب",
-  "points_awarded": "النقاط المكتسبة"
+  "points_awarded": "النقاط المكتسبة",
+  "pickup_free_allowance_used": "لقد استنفذت رصيد الاستلام المجاني لهذا الأسبوع.",
+  "basic": "الأساسية",
+  "free_tier": "خطة مجانية",
+  "pickup_history": "سجل الاستلام",
+  "no_pickup_history": "لا يوجد سجل استلام بعد.",
+  "history": "السجل",
+  "completed": "مكتمل",
+  "cancelled": "ملغي"
 };
 static const Map<String,dynamic> _en = {
   "welcome": "Welcome to",
@@ -252,7 +260,15 @@ static const Map<String,dynamic> _en = {
   "pending_pickup": "Pending pickup",
   "status": "Status",
   "requested_on": "Requested on",
-  "points_awarded": "Points awarded"
+  "points_awarded": "Points awarded",
+  "pickup_free_allowance_used": "You have already used your free pickup for this week.",
+  "basic": "Basic",
+  "free_tier": "Free plan",
+  "pickup_history": "Pickup History",
+  "no_pickup_history": "No pickup history yet.",
+  "history": "History",
+  "completed": "Completed",
+  "cancelled": "Cancelled"
 };
 static const Map<String, Map<String,dynamic>> mapLocales = {"ar": _ar, "en": _en};
 }

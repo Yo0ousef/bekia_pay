@@ -64,8 +64,10 @@ import 'package:bekia_pay/features/pickup/data/data_sources/pickups_remote_data_
 import 'package:bekia_pay/features/pickup/data/repos_impl/pickups_repo_impl.dart';
 import 'package:bekia_pay/features/pickup/domain/repos/pickups_repo.dart';
 import 'package:bekia_pay/features/pickup/domain/use_cases/get_current_pickup_use_case.dart';
+import 'package:bekia_pay/features/pickup/domain/use_cases/get_pickup_history_use_case.dart';
 import 'package:bekia_pay/features/pickup/domain/use_cases/request_pickup_use_case.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
+import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_history_cubit.dart';
 import 'package:bekia_pay/features/shop/data/data_sources/products_remote_data_source.dart';
 import 'package:bekia_pay/features/shop/data/repos_impl/products_repo_impl.dart';
 import 'package:bekia_pay/features/shop/domain/repos/products_repo.dart';
@@ -278,6 +280,9 @@ class DependencyInjection {
     getIt.registerLazySingleton(
       () => GetCurrentPickupUseCase(repository: getIt<PickupsRepo>()),
     );
+    getIt.registerLazySingleton(
+      () => GetPickupHistoryUseCase(repository: getIt<PickupsRepo>()),
+    );
 
     // ==========================================
     // 5. CUBITS (Milestone 4)
@@ -363,6 +368,11 @@ class DependencyInjection {
       () => PickupCubit(
         requestPickupUseCase: getIt<RequestPickupUseCase>(),
         getCurrentPickupUseCase: getIt<GetCurrentPickupUseCase>(),
+      ),
+    );
+    getIt.registerFactory<PickupHistoryCubit>(
+      () => PickupHistoryCubit(
+        getPickupHistoryUseCase: getIt<GetPickupHistoryUseCase>(),
       ),
     );
 

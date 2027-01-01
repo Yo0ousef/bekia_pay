@@ -1,3 +1,4 @@
+import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cubit.dart';
 import 'package:bekia_pay/core/shared/widgets/app_name_widget.dart';
 import 'package:bekia_pay/features/cart/presentation/logic/cart_count_cubit.dart';
 import 'package:bekia_pay/features/chat/ui/chat_view_body.dart';
@@ -42,7 +43,9 @@ class HomeView extends StatelessWidget {
           bottomNavigationBar: CustomBottomNavigationBar(
             currentIndex: state,
             onTap: (index) {
-              if (index == 2) {
+              if (index == 0) {
+                context.read<PointsCubit>().getPoints();
+              } else if (index == 2) {
                 context.read<UserProfileCubit>().fetchUserProfile();
               }
               context.read<HomeNavigationCubit>().changeTab(index);

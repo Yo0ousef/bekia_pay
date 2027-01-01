@@ -1,6 +1,7 @@
 import 'package:bekia_pay/app/router/app_routes.dart';
 import 'package:bekia_pay/app/theming/app_colors.dart';
 import 'package:bekia_pay/app/theming/theming_typography.dart';
+import 'package:bekia_pay/core/shared/logic/cubits/points/points_cubit/points_cubit.dart';
 import 'package:bekia_pay/core/utils/extensions/num_extensions.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/pickup/presentation/cubits/pickup_cubit.dart';
@@ -47,7 +48,13 @@ class PickupCard extends StatelessWidget {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(15),
-            onTap: () => Navigator.pushNamed(context, AppRoutes.pickup.route),
+            onTap: () async {
+              await Navigator.pushNamed(context, AppRoutes.pickup.route);
+              if (context.mounted) {
+                context.read<PointsCubit>().getPoints();
+                context.read<PickupCubit>().loadCurrent();
+              }
+            },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               child: Row(

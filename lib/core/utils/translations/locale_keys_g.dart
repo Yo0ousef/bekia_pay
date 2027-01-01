@@ -124,5 +124,10 @@ abstract class  LocaleKeys {
   static const pickup_free_allowance_used = 'pickup_free_allowance_used';
   static const basic = 'basic';
   static const free_tier = 'free_tier';
+  static const pickup_history = 'pickup_history';
+  static const no_pickup_history = 'no_pickup_history';
+  static const history = 'history';
+  static const completed = 'completed';
+  static const cancelled = 'cancelled';
 
 }

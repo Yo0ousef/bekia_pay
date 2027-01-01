@@ -18,4 +18,10 @@ class PickupsRepoImpl implements PickupsRepo {
     final model = await _remoteDataSource.getCurrentPickup();
     return model?.toEntity();
   }
+
+  @override
+  Future<List<PickupEntity>> getPickupHistory() async {
+    final models = await _remoteDataSource.getPickupHistory();
+    return models.map((model) => model.toEntity()).toList();
+  }
 }

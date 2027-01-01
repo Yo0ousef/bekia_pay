@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 abstract interface class PickupsRemoteDataSource {
   Future<PickupModel> requestPickup();
   Future<PickupModel?> getCurrentPickup();
+  Future<List<PickupModel>> getPickupHistory();
 }
 
 class PickupsRemoteDataSourceImpl implements PickupsRemoteDataSource {
@@ -53,5 +54,25 @@ class PickupsRemoteDataSourceImpl implements PickupsRemoteDataSource {
     );
     if (rows.isEmpty) return null;
     return PickupModel.fromJson(rows.first);
+  }
+
+  @override
+  Future<List<PickupModel>> getPickupHistory() async {
+    final user = supabaseClient.auth.currentUser;
+    if (user == null) {
+      throw const PostgrestException(message: 'Session expired', code: '28000');
+    }
+
+    final response = await supabaseClient
+        .from('pickups')
+        .select('id,user_id,status,requested_at,completed_at,points_awarded')
+        .eq('user_id', user.id)
+        .neq('status', 'pending')
+        .order('requested_at', ascending: false)
+        .limit(50);
+
+    return (response as List)
+        .map((json) => PickupModel.fromJson(Map<String, dynamic>.from(json)))
+        .toList();
   }
 }
