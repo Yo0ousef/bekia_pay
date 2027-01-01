@@ -42,52 +42,58 @@ void main() {
     expect(cubit.state, const PickupHistoryState.idle());
   });
 
-  test('fetchHistory emits success with empty list when no history exists', () async {
-    fakeRepo.historyToReturn = [];
+  test(
+    'fetchHistory emits success with empty list when no history exists',
+    () async {
+      fakeRepo.historyToReturn = [];
 
-    await cubit.fetchHistory();
+      await cubit.fetchHistory();
 
-    cubit.state.when(
-      idle: () => fail('Should be success'),
-      loading: () => fail('Should be success'),
-      success: (history) => expect(history, isEmpty),
-      failure: (_, __) => fail('Should be success'),
-    );
-  });
+      cubit.state.when(
+        idle: () => fail('Should be success'),
+        loading: () => fail('Should be success'),
+        success: (history) => expect(history, isEmpty),
+        failure: (_, _) => fail('Should be success'),
+      );
+    },
+  );
 
-  test('fetchHistory emits success with history items when history exists', () async {
-    fakeRepo.historyToReturn = [
-      PickupEntity(
-        id: 'p1',
-        userId: 'u1',
-        status: 'completed',
-        requestedAt: DateTime(2026, 1, 1),
-        completedAt: DateTime(2026, 1, 2),
-        pointsAwarded: 50,
-      ),
-      PickupEntity(
-        id: 'p2',
-        userId: 'u1',
-        status: 'cancelled',
-        requestedAt: DateTime(2025, 12, 25),
-      ),
-    ];
+  test(
+    'fetchHistory emits success with history items when history exists',
+    () async {
+      fakeRepo.historyToReturn = [
+        PickupEntity(
+          id: 'p1',
+          userId: 'u1',
+          status: 'completed',
+          requestedAt: DateTime(2026, 1, 1),
+          completedAt: DateTime(2026, 1, 2),
+          pointsAwarded: 50,
+        ),
+        PickupEntity(
+          id: 'p2',
+          userId: 'u1',
+          status: 'cancelled',
+          requestedAt: DateTime(2025, 12, 25),
+        ),
+      ];
 
-    await cubit.fetchHistory();
+      await cubit.fetchHistory();
 
-    cubit.state.when(
-      idle: () => fail('Should be success'),
-      loading: () => fail('Should be success'),
-      success: (history) {
-        expect(history.length, equals(2));
-        expect(history.first.status, equals('completed'));
-        expect(history.first.pointsAwarded, equals(50));
-        expect(history.last.status, equals('cancelled'));
-        expect(history.last.pointsAwarded, isNull);
-      },
-      failure: (_, __) => fail('Should be success'),
-    );
-  });
+      cubit.state.when(
+        idle: () => fail('Should be success'),
+        loading: () => fail('Should be success'),
+        success: (history) {
+          expect(history.length, equals(2));
+          expect(history.first.status, equals('completed'));
+          expect(history.first.pointsAwarded, equals(50));
+          expect(history.last.status, equals('cancelled'));
+          expect(history.last.pointsAwarded, isNull);
+        },
+        failure: (_, _) => fail('Should be success'),
+      );
+    },
+  );
 
   test('fetchHistory maps errors to failure reason', () async {
     fakeRepo.errorToThrow = const PostgrestException(

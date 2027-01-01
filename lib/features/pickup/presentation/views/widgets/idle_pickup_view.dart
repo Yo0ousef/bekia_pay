@@ -3,7 +3,7 @@ import 'package:bekia_pay/app/theming/theming_typography.dart';
 import 'package:bekia_pay/core/utils/translations/locale_keys_g.dart';
 import 'package:bekia_pay/features/pickup/presentation/views/widgets/request_pickup_button.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IdlePickupView extends StatelessWidget {
   const IdlePickupView({super.key});
